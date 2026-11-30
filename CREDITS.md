@@ -13,6 +13,8 @@ This notice covers only Sign Feed's own code and design. **It doesn't cover the 
 - Licence: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 - Source: `https://commons.wikimedia.org/wiki/File:KSL_<name>.jpg`, for example [KSL g.jpg](https://commons.wikimedia.org/wiki/File:KSL_g.jpg)
 
+Some of these photos also appear in the screenshots in `docs/screenshots/`. The same credit and licence apply to the photos there.
+
 Keep this credit and licence if you share the photos. If you change the photos, share your versions under the same or a compatible licence.
 
 The Commons photos for ㅡ, ㅔ and ㅖ are left out because they were [reported wrong](https://en.wikipedia.org/wiki/Talk:Korean_manual_alphabet).

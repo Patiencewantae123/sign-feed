@@ -1,185 +1,276 @@
 # Sign Feed
 
-A browser extension for Chrome and Edge (version 116 or later) that shows social media posts, video speech and on-screen text as fingerspelling and sign clips. Korean words use the Korean Sign Language (KSL) alphabet, and English words use the American Sign Language (ASL) alphabet. The menus are in Korean and English.
+**See social media in sign.** Sign Feed is a browser extension that shows Korean and English posts, video speech and on-screen text as fingerspelling, with sign clips for some English words.
 
-**This is an early version, not a translator.** It goes word by word and doesn't use KSL or ASL grammar. It has ASL clips for 98 English words. **There are no KSL clips yet,** so every Korean word is fingerspelled, as are all other English words. Fluent signers still need to check the letters and clips.
+It works in Chrome and Edge (version 116 or later) on a computer. The menus are in Korean and English.
+
+| Version | Status |
+| --- | --- |
+| **0.6.1** | **Early version.** Submitted to the Chrome Web Store and waiting for review (30 November 2026) |
+
+> **Sign Feed isn't a translator.** It goes word by word and doesn't use Korean Sign Language (KSL) or American Sign Language (ASL) grammar. Fluent signers haven't checked the letters or clips yet, and the AI makes mistakes. Please don't rely on it for anything important.
+
+| Korean post | English post | Video speech and on-screen text |
+| --- | --- | --- |
+| ![A Korean post shown as a KSL fingerspelling photo, with the current syllable highlighted](docs/screenshots/korean-post.png) | ![An English post shown as an ASL fingerspelling drawing, with the letter M highlighted](docs/screenshots/english-post.png) | ![A video beside the Sign Feed panel, with a live transcript and a KSL fingerspelling photo](docs/screenshots/video-transcript.png) |
+
+*These screenshots show the real extension on sample pages. KSL photos: Kwamikagami, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [CREDITS.md](CREDITS.md).*
+
+## What it can do now
+
+| Feature | What it does |
+| --- | --- |
+| **Show text in sign** | Adds a **Show in sign** (**수어로 보기**) button to many posts, comments, titles and descriptions. You can also select any text, except text you're typing. |
+| **Korean fingerspelling** | Splits Hangul into letters and shows them with KSL photos. Three letters don't have a photo yet. |
+| **English fingerspelling** | Shows all 26 letters with ASL drawings. |
+| **ASL sign clips** | Plays 96 clips of Deaf adults signing, covering 98 English words such as *hello*, *thanks*, *water* and *happy*. |
+| **Open on videos** | Opens a panel with the video's title or description when you watch a video. On YouTube, it's also designed to follow captions when they're on. |
+| **Read Korean and English speech** | Uses AI to turn speech into a live transcript. |
+| **Read on-screen text** | Uses AI to read Korean and Latin letters shown in a video. |
+| **Show the transcript in sign** | Select any line to see it in sign. The panel keeps up to 40 recent lines. |
+| **Process everything on your device** | The AI runs on your computer. Posts, sound and pictures aren't sent to us or an AI service. |
+| **Ask for permission** | Reads nothing on a page until you agree. Video reading asks separately. You can withdraw permission at any time. |
+| **Look words up** | Links to the Korean Sign Language Dictionary or Signing Savvy. |
+| **Show where you are** | Highlights the current letter, labels it **KSL** or **ASL**, and shows your progress with a bar. |
+| **Fit how you use it** | Lets you change the language and speed, move the panel and use a keyboard. It also supports dark mode and reduced motion, and stays visible in many full-screen videos. |
+
+<details>
+<summary><b>All 98 words with ASL clips</b></summary>
+
+airplane, any, apple, aunt, bad, because, bee, better, bird, black, blue, boy, brown, bug, bye, carrot, cereal, cheek, child, chin, clown, cow, cute, dirty, dog, doll, drink, dry, dryer, duck, ear, elephant, face, farm, find, fireman, flower, frog, girl, give, grass, green, gum, hair, happy, he, head, hear, hello, home, horse, hot, hungry, if, lion, lips, mad, man, moon, mouse, mouth, napkin, no, nose, not, old, penny, pig, please, red, scissors, see, she, sleep, stairs, stuck, sun, talk, taste, thanks, think, thirsty, tomorrow, tongue, toothbrush, uncle, us, water, we, where, white, who, why, will, wolf, yellow, yes, yesterday
+
+</details>
+
+## What it can't do yet
+
+- **Translate into KSL or ASL.** It shows one word at a time, with no sign language grammar.
+- **Show Korean words as signs.** There are no KSL word clips, so Korean words are always fingerspelled. English words without a clip are fingerspelled too.
+- **Show every letter and number.** ㅡ, ㅔ and ㅖ don't have a photo, so you'll see the written letter. Numbers also appear as written digits. The pictures don't show movement, including for the ASL letters J and Z.
+- **Read most singing.** Any lyrics it gets from singing may be wrong, but it may be able to read lyrics shown on screen.
+- **Read speech in other languages.** It only supports Korean and English speech, and may mistake another language for one of them.
+- **Describe what's happening in a video.** It reads words on screen, but doesn't describe people, actions or objects.
+- **Work in phone apps.**
 
 ## Install
 
-1. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome.
-2. Turn on **Developer mode**.
-3. Select **Load unpacked**, then choose the folder that contains `manifest.json`.
-4. Read the page that opens, then select **Agree and turn on** (**동의하고 켜기**). Sign Feed doesn't read anything on a page until you do.
-5. It then offers **video reading**. To read what's said and written in videos, select **Agree and download** (**동의하고 다운로드**) and wait until it says video reading is ready. **If you choose Not now, it won't read the sound or picture of videos.**
-6. Refresh any social media pages you already have open.
+1. Download this project and unzip it. Keep the folder, because the browser runs Sign Feed from there.
+2. Go to `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Turn on **Developer mode**.
+4. Select **Load unpacked**, then choose the folder that contains `manifest.json`.
+5. Read the page that opens, then select **Agree and turn on** (**동의하고 켜기**).
+6. It then asks about **video reading**. To read what's said and written in videos, select **Agree and download** (**동의하고 다운로드**). The download is about 190 MB, and took about 40 to 70 seconds in recent tests. Wait for **Video reading is ready** (**영상 읽기가 준비되었습니다**).
+7. Refresh any social media pages that are already open.
 
-To turn it off completely, select the extension's icon, then **Turn off and withdraw permission** (**동의를 철회하고 끄기**). This also turns off video reading.
+> **If you choose Not now in step 6, Sign Feed won't read the sound or picture of videos.** You can turn this on later.
 
-Keep the folder where it is, because the browser loads the extension from there. After changing any files, select **Reload** on the extension's card and then **refresh every social media page that's open**. Until you do, those pages are still running the old version, and Sign Feed will ask you to refresh them.
+**After updating the files:** select **Reload** on Sign Feed's extension card, then refresh your social media pages. If a page is still using the old version, Sign Feed shows a **Refresh page** (**페이지 새로 고침**) button.
 
-## Use
-
-### Videos
-
-- The panel opens by itself when a large video is playing and has readable text. It changes when you move to another video. If you close it, it stays closed until the video or its text changes.
-- To open it again, select **Show in sign** (**수어로 보기**) at the top left of the video. This also works in full screen, unless the site makes only the video itself full screen. The panel may then be visible but not clickable.
-- It shows the title or description first. **On YouTube, turn on captions (CC) to follow the speech.** Other sites work only if their player uses the browser's standard captions. For videos without captions, see the next section.
-- Fingerspelling is slower than speech, so some captions are skipped. Select **Show latest** to jump to the newest one.
-- Small videos in a feed only get the button. Videos with no readable text don't open the panel by themselves unless video reading is on.
-- Drag the top of the panel to move it. If the window changes size, the panel goes back to where you put it, or beside the video if you haven't moved it.
-- The letter being shown is in the corner of the picture and highlighted in the word. The label says if it's **KSL** (yellow) or **ASL** (turquoise). The bar shows how far through the text you are.
-
-### Reading speech and on-screen text
-
-What's said and what's written on screen appears as a live transcript. Select any line to see it in sign. **This is off until you turn it on.** You can turn it on:
-
-- on the page that opens after installing, straight after you select **Agree and turn on**
-- in the video panel, with **Read speech and screen text** (**말소리와 화면 글자 읽기**)
-- in settings (the extension's icon). Changes there work on open videos straight away.
-
-**If it isn't reading, check the light and message at the top of the video panel:**
-
-| Light | What it means |
-| --- | --- |
-| **Amber: video reading is off** | Turn it on with the button below the message. |
-| **Amber, with a percentage** | It's getting ready. Wait for it to finish. |
-| **Green** | It's ready to read both speech and on-screen text. Speech can take 10 to 15 seconds to appear. If no talking is heard for about 20 seconds, the panel says so. **Singing usually can't be read.** |
-| **Red** | Speech, on-screen text or both can't be read. The message says why. Select **Try again** if it's there. |
-
-More about video reading:
-
-- **The first time**, it asks before downloading about 190 MB of AI models from Hugging Face. In testing, this took about a minute. After that, it starts by itself on each video while the panel is open, until you select **Stop reading** or turn it off in settings.
-- The video's sound and pictures are processed on your device, not sent anywhere. This uses more power and memory.
-- Reading speech needs a device whose graphics work with the browser's WebGPU feature, including 16-bit (`shader-f16`) support. Without it, only on-screen text is read.
-- Choose **Auto**, **한국어** or **English**. Only Korean and English speech are supported. Auto tries to leave out other languages, but it can get this wrong. In one test, English lines appeared on a Swahili video, and the cause wasn't found. If you choose a language, that check is off, so other languages can come out as made-up sentences.
-- If no clear talking is heard for about 20 seconds, the panel says so. A muted video can still be read.
-- YouTube sometimes plays a dubbed version. To hear the original, change **Audio track** in the video's settings.
-
-**The AI makes mistakes, so don't rely on it for anything important.** Names and numbers are often wrong. In testing, "2026" was heard as "2016", "3:2" as "free to two", and "며느리로" as "면으로". Speech can appear about 10 seconds late, and some is skipped if the computer falls behind. It can also:
-
-- **Make up words.** The speech model invented sentences from silence, such as "MBC 뉴스 김성현입니다". A speech detector, a confidence limit and a list of common made-up phrases reduce this, but can't prevent it completely. Real phrases on that list, such as "구독과 좋아요", are also left out.
-- **Miss or misread singing.** It skips most singing. Any lyrics it does show may be wrong. It can still read lyrics shown on screen.
-- **Miss very quiet speech,** especially straight after something loud.
-- **Miss or misread on-screen text,** especially if it's small, stylised, moving or partly covered. It reads Korean and Latin letters only.
-
-### How well it reads speech
-
-Tested on 10 Korean and 10 English sentences from the [FLEURS](https://huggingface.co/datasets/google/fleurs) recordings (CC BY 4.0), which come with correct text. Each was set to the same volume, with a song playing behind it. This is a small test, and real videos can be harder. The table shows how many letters were wrong or missing.
-
-| | Version 0.3.0 | After the detector fix |
-| --- | --- | --- |
-| Korean, quiet song | 27% | 18% |
-| English, quiet song | 10% | 5% |
-| Korean, loud song | 36% | 24% |
-| English, loud song | 17% | 10% |
-
-Version 0.3.0 gave the speech detector incomplete input, so it missed quieter speech. In the original recordings, six of the ten English sentences are unusually quiet. Version 0.3.0 showed nothing for seven of the ten. After the fix, all ten produced text. These tests were run before the confidence limit was lowered from 0.8 to 0.7, which stopped it rejecting some quiet speech after loud music. In tests with about 11 minutes of music and noise, the lower limit let no extra sound through. Some group singing was already getting through.
+## How to use it
 
 ### Posts and comments
 
-- Select **Show in sign** (**수어로 보기**) under a post.
-- No button? Select the text with your mouse or keyboard, and a button will appear. It won't appear for text you're typing.
-- In the panel, select a word to go to it, use the dictionary link to look it up, or change the speed.
-- Select the extension's icon to change the language, stop the panel opening on videos, turn off autoplay or turn the extension off.
+1. Select **Show in sign** under a post. If there's no button, select some text and a button will appear.
+2. Use **Play** and the arrow buttons, or select any word to jump to it.
+3. Change the speed beside the arrows. To look up a word, use the dictionary link.
+4. Press **Esc** while you're using the panel, or select **×**, to close it.
 
-If your device is set to reduce motion, the panel still opens on videos, but the letters don't start until you select **Play**. On Windows 11, this is under **Settings > Accessibility > Visual effects > Animation effects**.
+If a text has more than 120 words, only the first 120 are shown. If your device is set to reduce motion, signs don't play until you select **Play**.
+
+### Videos
+
+- **Opening:** the panel opens by itself on a page for watching one video, or when a video takes up a lot of the window. The video must be playing and at least half visible. It must also have text Sign Feed can find, unless video reading is on. Very small videos (under 200 × 150 pixels) are ignored.
+- **Opening it yourself:** select **Show in sign** at the top left of the video. Smaller videos in a feed only get this button.
+- **Closing:** if you close the panel, it stays closed until the video or its text changes.
+- **Moving:** drag the top of the panel. If the window changes size, the panel goes back to where you put it, or beside the video if you haven't moved it. If there isn't room there, it may cover part of the video.
+- **Newest text:** fingerspelling is slower than speech, so some text is skipped. Select **Show latest** (**최신 내용 보기**) to see the newest text in sign.
+- **Full screen:** the panel can stay on top. If a site makes only the video itself full screen, you may see the panel but not be able to select anything in it.
+
+### Reading speech and on-screen text
+
+Video reading is **off until you turn it on**. You can turn it on:
+
+- on the page that opens after installing, after you select **Agree and turn on**
+- in the video panel, with **Read speech and screen text** (**말소리와 화면 글자 읽기**)
+- in settings, by selecting the Sign Feed icon
+
+If you haven't agreed to video reading yet, it asks first. Once it's on, it reads new videos by itself while the video panel is open and you're viewing that tab. A muted video can still be read.
+
+**Choosing a language:** leave it on **Auto**, which tries to leave out languages other than Korean and English. If you choose **한국어** or **English**, that check is off, so speech in other languages can turn into made-up sentences. YouTube sometimes plays a dubbed version. To hear the original, change **Audio track** in the video's settings.
+
+### If it isn't reading a video
+
+Check the light and message at the top of the video panel:
+
+| Light | What it means | What to do |
+| --- | --- | --- |
+| 🟠 **Amber: "Video reading is off"** | It isn't reading the sound or picture. | Select **Read speech and screen text**. |
+| 🟠 **Amber, with a percentage** | It's getting ready. | Wait for it to finish. |
+| 🟢 **Green** | It's ready to read both speech and on-screen text. | Wait 10 to 15 seconds, or try a video with someone **talking** in Korean or English. If it doesn't hear clear talking for about 20 seconds, it says so. |
+| 🔴 **Red** | It can't read the speech, the on-screen text or both. | Read the message. Select **Try again** (**다시 시도**) if it's there. |
+
+Reading speech needs graphics that support the browser's WebGPU feature with `shader-f16`. Without it, only on-screen text can be read, and the panel says so.
+
+### Settings
+
+Select the Sign Feed icon to:
+
+- turn sign buttons, opening on videos, video reading or automatic playback on or off
+- change the menu language or fingerspelling speed
+- turn everything off with **Turn off and withdraw permission** (**동의를 철회하고 끄기**). This also removes permission for video reading.
+
+## How accurate is the speech reading?
+
+We tested it with 10 Korean and 10 English sentences from [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0), a set of recordings with correct transcripts. We set all the recordings to the same volume and added a song in the background.
+
+| Letters wrong or missing | Quiet song | Loud song |
+| --- | --- | --- |
+| **Korean** | 18% | 24% |
+| **English** | 5% | 10% |
+
+**This was a small test, and real videos can be harder.** It used the same speech AI and corrected speech detector as the current version. After the test, we lowered one detector limit so that it catches more quiet speech after loud music. In tests with about 11 minutes of music and noise, this didn't let any extra sound through.
+
+**AI mistakes can be serious:**
+
+- **Names and numbers are often wrong.** In tests, it heard "2026" as "2016", "3:2" as "free to two", and "며느리로" as "면으로".
+- **It can make up words.** In early tests, the speech AI made up sentences during silence, such as "MBC 뉴스 김성현입니다". Safeguards make this less likely, but can't prevent it. They also hide some common phrases that people may really say, such as "구독과 좋아요".
+- **It can be late or miss things.** Speech often takes 10 to 15 seconds to appear. Some is skipped if the computer can't keep up. It can also miss very quiet speech, especially after something loud.
+- **It can misread on-screen text,** especially if it's small, decorative, moving or partly covered.
 
 ## Supported sites
 
-Live-site tests were on 30 November 2026, signed out. Unless a version is given, the results below are for version 0.5.0 in Chrome. **YouTube was also tested with development builds of version 0.6.0:** the new panel worked on a video and a Short. Video reading read English speech and on-screen text, including in a visible Chrome window. Versions 0.5.0 and 0.6.0 both worked there once video reading was on. With only the first permission, nothing was read, and the old panel didn't say so. The tests don't show that every post or video will work.
+We tested the live sites on 30 November 2026, without signing in. **These results don't mean every post or video will work.** We haven't retested version 0.6.1 on these sites. It only changed the copyright notice and version number from 0.6.0. Unless another version is given, the results are from version 0.5.0 in Chrome.
 
-| Site | Posts and comments | Videos | Live-site tests |
+| Site | What it's designed to use | Confirmed on the live site | Not confirmed |
 | --- | --- | --- | --- |
-| YouTube | Titles, descriptions, comments, community posts | Title, then captions if CC is on | **Permission:** nothing appeared before agreeing. Turning it off removed everything from the page. **Panel:** opened by itself on videos and Shorts, and changed with the next Short. It worked in full screen in version 0.2 (Edge). **Video reading:** read real Korean and English speech, with mistakes. **Not confirmed:** captions, singing, and playback for longer than about 45 seconds. In a comparison, YouTube's player showed an error after playing about 42 to 44 seconds of a talk, both with and without Sign Feed. |
-| TikTok | Comments | Description | **Panel:** opened and changed with each video. **Video reading:** read speech in one of four videos, and said when it heard no clear talking. It read on-screen text in development builds of version 0.3. A development build of version 0.6.0 opened on four videos, but showed no speech or on-screen text results before a sign-in pop-up appeared. Comments weren't tested. |
-| Facebook | Posts (select text for comments) | Post text, if it's found near the video | **Posts:** a button worked on one public page behind a sign-in pop-up. **Videos:** a preview in a list got a button. Single-video pages were only tested as sample pages. |
-| Instagram | Some captions (select text for comments) | Caption text, if it's found near the video | **Not confirmed:** there was no caption button on the one post tested, which showed a sign-in prompt. Selecting text in that prompt made a button appear. Reel pages were only tested as sample pages. |
-| X | Posts and replies | Post text, if it's found near the video | **Not confirmed:** X blocked the test browser (error 403), even without Sign Feed. |
+| **YouTube** | Titles, descriptions, comments, community posts, captions, speech and on-screen text | **0.6.0:** the panel opened on a video. It read English speech and on-screen text.<br>**Development version of 0.6.0:** the panel opened on a Short.<br>**0.5.0:** it read Korean speech, with mistakes. It read nothing before permission was given. Withdrawing permission removed everything it had added.<br>**0.2 (Edge):** the panel worked in full screen. | Captions, singing, and videos longer than about 45 seconds. YouTube's player stopped with an error after about 42 to 44 seconds in the test browser, **even without Sign Feed**. |
+| **TikTok** | Descriptions, comments, speech and on-screen text | The panel opened and changed with each video. It read speech in 1 of 4 videos.<br>**Development version of 0.3:** it read on-screen text. | Comments. A development version of 0.6.0 opened on 4 videos, but didn't show any speech or on-screen text before a sign-in pop-up appeared. |
+| **Facebook** | Post text, speech and on-screen text. For comments, select the text. | A post button worked on one public page, behind a sign-in pop-up. A video preview in a list got a button. | Videos on their own page, speech and on-screen text |
+| **Instagram** | Some captions, speech and on-screen text. For comments, select the text. | Selecting text in a sign-in prompt made a button appear. | Captions, reels, speech and on-screen text. The post we tested had no caption button and showed a sign-in prompt. |
+| **X** | Posts, replies, speech and on-screen text | Nothing yet | Everything. X blocked the test browser (error 403), **even without Sign Feed**. |
 
-Post and comment buttons also passed tests on simplified sample pages for all five sites. Video mode passed on sample pages for YouTube and TikTok, including captions, full screen and switching videos. If buttons stop appearing after a site changes its layout, update `src/sites.js`.
+Sites change often, and this can stop buttons from appearing. If that happens, you can usually still select text.
 
-## Checking the letters
+## Privacy
 
-The KSL photos were copied from a chart in a book, and the photographer said their hand positions were stiff. **Please ask fluent Deaf KSL signers to check all of them before a public release**, and ask ASL signers to check the ASL drawings. Until then, each picture is labelled as unchecked.
+**Sign Feed doesn't read anything on a page until you agree.** It only runs on YouTube, Facebook, Instagram, X (including twitter.com) and TikTok.
+
+| What it reads | When |
+| --- | --- |
+| **Text:** posts, comments, video titles, descriptions, captions and text you select. Text you select could include private messages. It doesn't read what you type. | After you agree |
+| **Page address:** to tell which site and video you're on. It isn't saved. | After you agree |
+| **Video sound and pictures** | Only after you agree to video reading and turn it on |
+
+This is all processed on your device. Sign Feed doesn't save it, send it to its developers, or use it for adverts or tracking. It only connects to other services in these cases:
+
+- **Dictionary links:** if you open one, that website receives the word.
+- **Video reading:** the AI models come from Hugging Face, which can see information such as your IP address. The AI library may contact it again later to check the files. It doesn't receive your posts, or any video sound or pictures.
+- **Source and licence links:** if you open one, your browser visits that website.
+
+Settings such as language and speed may sync through your browser account. Your permission choices, video reading choices and the downloaded AI models stay on your device.
+
+| Browser permission | Why it's needed |
+| --- | --- |
+| `storage` | Saves settings and permission choices |
+| `offscreen` | Runs the AI on a hidden extension page |
+| `unlimitedStorage` | Helps keep the browser from deleting the AI models |
+| Access to the supported sites | Finds text and videos, and adds the buttons and panel |
+
+## Help improve Sign Feed
+
+### Check the letters
+
+The KSL photos were copied from a chart in a book, and the photographer said the hand positions were stiff. **Fluent Deaf KSL signers need to check the KSL photos, and fluent Deaf ASL signers need to check the ASL drawings and clips.** Until then, Sign Feed labels them as unchecked.
 
 Start with these:
 
 | Letters | Why |
 | --- | --- |
-| ㅡ ㅔ ㅖ | The available photos were reported wrong, so the extension shows the written letter and a warning. New photos are needed. |
+| ㅡ ㅔ ㅖ | The available photos were reported wrong, so new ones are needed. |
 | ㄹ | Someone questioned this photo, but the photographer disagreed. |
-| ㄲ ㄸ ㅃ ㅉ and ㅆ | ㅆ has its own photo. The others show the single letter twice, without any movement. Check how each should be signed. |
-| Combined letters, such as ㅘ ㅝ ㄳ ㅄ | They are shown as separate letters. Check that this is right. |
-| J and Z | These ASL letters use movement, but the drawings don't move. |
+| ㄲ ㄸ ㅃ ㅉ and ㅆ | ㅆ has its own photo. The others show the single letter twice, without movement. Check how each should be signed. |
+| Combined letters, such as ㅘ ㅝ ㄳ ㅄ | They're shown as separate letters. Check that this is right. |
+| J and Z | These ASL letters use movement, but the drawings don't show it. |
 
 To update a letter in `src/letters.js`:
 
-- **Picture is correct:** change its `status` to `'reviewed'`. The main lists set the status for all their letters at once. To approve just one, add a line after the lists, such as `ksl['ㄱ'].status = 'reviewed';`.
-- **New picture:** put the file in `signs/ksl/` or `signs/asl/`, then update the letter's `image`. Remove `credit` and `source` if they no longer apply, and add the new credit to `CREDITS.md`. For ㅡ, ㅔ or ㅖ, use a new file name, because a test blocks the old ones.
+- **If the picture is correct:** change its `status` to `'reviewed'`. Each main list sets the status for all its letters. To approve just one, add a line after the lists, such as `ksl['ㄱ'].status = 'reviewed';`.
+- **If it needs a new picture:** put the file in `signs/ksl/` or `signs/asl/`, then update the letter's `image`. Update its credit, source and licence details, and add the new credit to `CREDITS.md`. For ㅡ, ㅔ or ㅖ, use a new file name, because a test blocks the old ones.
 
-## Adding sign clips
+### Add sign clips
 
-The 96 ASL clips cover 98 words, because some clips work for two words, such as "we" and "us". They're from PopSign ASL v1.0. They were recorded by Deaf adults, and the PopSign project sorted them as showing the intended sign. They're one way to sign each word, and signs vary.
-
-PopSign focuses on one-handed signing, so its videos may show only one hand for signs that normally use two. To avoid that, we used [ASL-LEX 2.0](https://osf.io/zpha4/) to choose signs where every part uses one hand and doesn't touch the other hand or arm. We also left out a few others that usually use the other hand or arm. We compared still pictures from the clips with ASL-LEX or familiar signs, and removed any that looked wrong or unclear. **This doesn't replace a check by a fluent signer.**
-
-We left out words that could easily show the wrong meaning, such as "like", "fall" and "close". Each clip shows its credit. See [CREDITS.md](CREDITS.md).
-
-**KSL clips:** search results list KSL word videos on [공유마당 (Gongu Madang)](https://gongu.copyright.or.kr) from the Korea Copyright Commission under CC BY. Their names start with `일상생활_수어`. The site's `robots.txt` doesn't allow automated downloads, so a person needs to download them. Before using each video, check that its own page says **CC BY**, and keep the page's link for the credit. Other KSL sources weren't suitable. Their licences weren't open or couldn't be confirmed, or they had only body-position or depth data instead of normal video.
-
-Only add videos you have permission to use and share, such as clips recorded with Deaf signers who agreed to it. **Don't copy videos from the Korean Sign Language Dictionary** unless that video's own terms allow it or you have permission. Its [copyright policy](https://sldict.korean.go.kr/front/main/copyRightPolicy.do) says each video has its own terms, and that the institute doesn't own the rights to some of them.
+**KSL word clips are needed most.** Only add videos you have permission to use and share, such as clips recorded with Deaf signers who agreed to it.
 
 1. Put the video (MP4 or WebM) in `signs/clips/`.
-2. Add the word to `signs/clips.json`, using lowercase for English:
+2. Add the word to the existing `ko` or `en` list in `signs/clips.json`. Use lowercase for English. Each entry should look like this:
 
    ```json
-   {
-     "ko": { "사랑": { "file": "clips/love-ksl.mp4", "credit": "Signer name" } },
-     "en": { "love": { "file": "clips/love-asl.mp4", "credit": "Signer name" } }
-   }
+   "사랑": { "file": "clips/love-ksl.mp4", "credit": "Signer name" }
    ```
 
-3. Run `npm test`, then reload the extension and the page.
+3. Add the source and licence to `CREDITS.md`. If you're adding a set of clips from one source, you can also add the source to `CLIP_SOURCES` in `src/letters.js`, so the panel shows its full credit and licence link.
+4. Run `npm test`. Then reload the extension and refresh the page.
 
-A clip for `사랑` also plays for `사랑을`, because the extension looks for the exact word first and then tries it without common particles. It can't recognise different verb forms or tell apart words with the same spelling, so choose clips carefully.
+A clip for `사랑` also plays for `사랑을`. Sign Feed looks for the exact word first, then tries it without common endings (particles). It can't recognise different verb forms or tell apart words with the same spelling, so choose clips carefully.
 
-## Privacy
+**Where to find KSL clips:**
 
-Nothing on a page is read until you agree on the page that opens after installing. Sign Feed reads text on the supported sites: posts, comments, video titles, descriptions, captions and any text you select. Selected text could include private messages. It also uses the page address to tell which site and video you're on, but doesn't save it. It reads video sound and pictures only if you turn on video reading, which asks again first.
+- **[공유마당 (Gongu Madang)](https://gongu.copyright.or.kr):** search results list KSL word videos there under CC BY. Their names start with `일상생활_수어`. The site doesn't allow automated downloads, so **a person needs to download them**. Check that each video's page says **CC BY**, and save its link for the credit.
+- **Korean Sign Language Dictionary:** don't copy its videos unless that video's own terms allow it or you have permission. Its [copyright policy](https://sldict.korean.go.kr/front/main/copyRightPolicy.do) says each video has its own terms, and that the institute doesn't own the rights to some of them.
 
-This is processed on your device. Apart from words you look up with a dictionary link, it isn't sent anywhere. Other services are only contacted in these cases:
+**How we chose the ASL clips:** they come from PopSign ASL v1.0, which focuses on one-handed signs. We used [ASL-LEX 2.0](https://osf.io/zpha4/) to find signs that use one hand throughout and don't touch the other hand or arm. We then removed a few more that often use the other hand or arm, words that could easily show the wrong meaning, and clips that looked wrong or unclear. **This doesn't replace a check by a fluent signer.**
 
-- **Dictionary links:** if you open one, that site receives the word.
-- **Video reading:** when you turn it on, it downloads the models from Hugging Face. As with any download, Hugging Face can see your IP address. The library may also contact Hugging Face again later to check its files.
+## For developers
 
-If an update changes what Sign Feed reads or how that information is used, update the permission page and raise `SF.CONSENT` in `src/settings.js`. It will then ask everyone again before reading anything.
+There's nothing to install or build. To run the 44 code tests, use Node.js 22 or later:
 
-It asks for three permissions: `storage` saves your settings, `offscreen` runs the AI in a hidden page, and `unlimitedStorage` helps keep the browser from deleting the downloaded models. Most settings may sync through your browser account. The choices for video reading stay on that device.
+```
+npm test
+```
 
- It can read and change pages on the supported sites so it can find posts and add buttons.
+We also tested the final 0.6.1 store files in Chrome, mostly on sample pages. **All of these checks passed:** setup (16), AI (20), permission (19), general (28), video (32), video page addresses (11) and window resizing (8). All 98 words with clips also played correctly. These browser tests aren't included in this project.
 
-## Design
+### How video reading works
 
-- **Colours:** navy, turquoise and yellow. These are also the colours of the [World Federation of the Deaf's flag](https://wfdeaf.org/deaf-flag/), but Sign Feed doesn't use the flag's design. It isn't connected to or endorsed by the Federation.
-- **Hands first:** in tests of a sample video with video reading on, the whole hand stayed in view in windows from 950 to 600 pixels tall. The area behind it is always light, because the drawings are black lines.
-- **Dark mode and contrast:** dark mode follows the device's setting. In both modes, the text checked by the automatic test had a contrast of at least 4.5:1, or 3:1 for large text.
-- **Less movement:** animations are off when the device is set to reduce motion.
-- **Icons:** `src/icons.js` draws the button icons in the page, because some sites block image files.
+1. `src/reader.js` captures the video's sound, plus one picture about every two seconds.
+2. `src/ai/offscreen.js` passes them to `src/ai/worker.js`, which runs the AI on a hidden page. The page closes after about a minute without use.
+3. The AI finds speech and turns it into text. It also finds and reads text in the pictures.
+4. `src/live.js` shows the results as a transcript.
 
-## Copyright
+| Job | AI model |
+| --- | --- |
+| Find speech | Silero VAD |
+| Check the language and turn speech into text | Whisper base, using WebGPU |
+| Find and read on-screen text | PaddleOCR PP-OCRv5 |
 
-© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VICENT MWANIA. All rights reserved, except for third-party content. See [CREDITS.md](CREDITS.md).
+Every model uses a fixed version, set in `worker.js`. All except Whisper are also checked against a SHA-256 fingerprint.
 
-## Development
+### Main files
 
-Run `npm test` (requires Node.js 22 or later). There is nothing to install or build.
+| File or folder | What it does |
+| --- | --- |
+| `src/content.js` | Starts Sign Feed after permission is given and adds the buttons |
+| `src/panel.js`, `src/icons.js` | The sign panel and its icons |
+| `src/video.js` | Finds the main video and opens its panel |
+| `src/reader.js`, `src/live.js` | Capture sound and pictures, and show the transcript |
+| `src/language.js`, `src/letters.js` | Split words into letters, and choose the pictures and clips |
+| `src/sites.js` | Says where to find text on each site. **Update this if buttons stop appearing.** |
+| `src/i18n.js` | Korean and English menu text |
+| `src/settings.js`, `src/popup.*` | Settings |
+| `src/welcome.*`, `src/theme.css` | The permission and video reading setup page. Settings also use `theme.css`. |
+| `src/ai/` | The AI code and the engine files it needs |
+| `signs/` | Letter pictures and sign clips |
+| `tests/` | Code tests |
 
-Video reading works like this:
+### Before you change something
 
-1. `src/reader.js` takes sound and one picture about every two seconds from the video.
-2. `src/ai/worker.js` runs the models in a hidden page. `speech.js` decides which speech to use, and `screen-text.js` finds and reads text.
-3. `src/live.js` shows the transcript.
+- **What it reads, or how that information is used:** update the permission page and privacy policy, then raise `SF.CONSENT` in `src/settings.js`. Sign Feed will then ask everyone for permission again.
+- **Transformers.js:** we changed one line so that it loads the engine files in this project instead of files from a website. If you update the library, make the same change and keep the notice at the top of the file. A test checks this, because the Chrome Web Store doesn't allow extensions to load code from the internet.
+- **Design:** keep the hand in view in short windows, and the settings window under 600 pixels tall in both languages. Keep the area behind the hand light, because the drawings are black lines. Check the contrast in light and dark mode. The colours are also used in the [World Federation of the Deaf's flag](https://wfdeaf.org/deaf-flag/), but Sign Feed doesn't use the flag's design. It isn't connected to or endorsed by the Federation.
 
-The AI engine in `src/ai/lib/` comes with the extension, because extensions can't download code. We changed one line in Transformers.js so that it uses these files by default instead of a public website. If you update the library, make the same change. A test checks for this. The models use fixed versions, set in `worker.js`. The three smaller models are also checked against SHA-256 fingerprints.
+## Credits and copyright
 
-See [CREDITS.md](CREDITS.md) for picture sources and licences.
+© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VICENT MWANIA. All rights reserved, except for third-party content.
+
+The letter pictures, sign clips and AI tools belong to other people and keep their own licences. See [CREDITS.md](CREDITS.md) for details.
+
+Sign Feed isn't connected to or endorsed by the social media sites, dictionaries, or third-party projects and creators mentioned here.
