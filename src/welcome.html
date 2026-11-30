@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign Feed</title>
+    <link rel="icon" href="../icons/48.png">
+    <link rel="stylesheet" href="theme.css">
+    <style>
+      .page { display: grid; grid-template-columns: minmax(340px, 5fr) 8fr; min-height: 100vh; }
+      .hero {
+        --focus: var(--yellow);
+        display: flex; flex-direction: column; gap: 18px; padding: 32px 36px 24px; background: var(--navy); color: #fff;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 700; }
+      .brand img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
+      .brand span { flex: 1; line-height: 1.3; }
+      .brand small { display: block; color: #c9d8ea; font-size: 13px; font-weight: 400; }
+      .brand select { flex: none; }
+      .hero select { border-color: rgb(255 255 255 / 0.5); background-color: transparent; color: #fff; }
+      h1 { margin: 20px 0 0; font-size: 36px; line-height: 1.2; text-wrap: balance; }
+      .hero p { margin: 0; font-size: 17px; }
+      .spell { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 440px; margin: 10px 0 0; padding: 0; list-style: none; }
+      .spell li { overflow: hidden; border-radius: 16px; background: #e6f5f4; color: var(--navy); font-size: 21px; font-weight: 800; text-align: center; }
+      .spell img { display: block; width: 100%; height: 124px; padding: 10px 8px 4px; object-fit: contain; }
+      .spell span { display: block; background: var(--turquoise); line-height: 1.6; }
+      .spell:lang(ko) span { background: var(--yellow); }
+      .hero .credit { color: #c9d8ea; font-size: 13px; }
+      .credit a { color: var(--turquoise); }
+      .hero .copyright { margin-top: auto; }
+      main { display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 780px; padding: 28px 40px; }
+      .card { padding: 16px 22px; }
+      h2 { margin: 0 0 6px; font-size: 19px; }
+      main p { margin: 6px 0; }
+      ul { margin: 6px 0; padding-left: 20px; }
+      li::marker { color: var(--accent); }
+      main li + li { margin-top: 6px; }
+      main .note { margin: 0; padding: 12px 18px; border-radius: 14px; background: var(--warn-bg); color: var(--warn-fg); }
+      #ask { display: flex; flex-direction: column; gap: 14px; }
+      #setup { padding: 22px 26px; font-size: 17px; }
+      #setup h2 { font-size: 24px; }
+      #setup .actions { margin-top: 18px; }
+      #setup:focus { outline: none; }
+      #setupStatus { font-weight: 700; }
+      #setupStatus:empty { display: none; }
+      .bar { height: 12px; margin: 16px 0 10px; overflow: hidden; border-radius: 6px; background: var(--line); }
+      .bar i { display: block; width: 0; height: 100%; border-radius: 6px; background: var(--accent); }
+      @media (prefers-reduced-motion: no-preference) { .bar i { transition: width 300ms; } }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      .actions button { min-height: 52px; padding-inline: 28px; font-size: 17px; }
+      #result { min-height: 1.6em; margin: 0; font-weight: 700; }
+      /* Keep this side in view while the details scroll. */
+      @media (min-width: 901px) { .hero { position: sticky; top: 0; height: 100vh; overflow-y: auto; } }
+      @media (max-width: 900px) {
+        .page { display: block; }
+        .hero { padding: 22px 20px 26px; }
+        h1 { margin-top: 6px; font-size: 30px; }
+        main { max-width: none; padding: 18px 14px 32px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="brand">
+          <img src="../icons/128.png" alt="">
+          <span>Sign Feed <small data-text="owner"></small></span>
+          <select id="language">
+            <option value="ko" lang="ko">한국어</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+        <h1 data-text="welcomeTitle"></h1>
+        <p data-text="welcomeIntro"></p>
+        <ul class="spell" id="spell"></ul>
+        <p class="credit" id="spellCredit"></p>
+        <p class="credit copyright" data-text="copyright"></p>
+      </section>
+      <main>
+        <div id="ask">
+        <section class="card">
+          <h2 data-text="handlesTitle"></h2>
+          <ul>
+            <li data-text="handlesText"></li>
+            <li data-text="handlesAddress"></li>
+            <li data-text="handlesVideo"></li>
+          </ul>
+        </section>
+        <section class="card">
+          <h2 data-text="sharedTitle"></h2>
+          <p data-text="sharedNothing"></p>
+          <ul>
+            <li data-text="sharedDictionary"></li>
+            <li data-text="sharedModels"></li>
+          </ul>
+          <p data-text="savedSettings"></p>
+        </section>
+        <p class="note" data-text="earlyVersion"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="agree" data-text="agreeOn"></button>
+          <button type="button" id="later" data-text="notNow"></button>
+        </div>
+        </div>
+        <p id="result" role="status"></p>
+        <section class="card" id="setup" tabindex="-1" hidden>
+          <h2 id="setupTitle"></h2>
+          <div id="setupAsk">
+            <p data-text="setupIntro"></p>
+            <p data-text="setupConsent"></p>
+            <div class="actions">
+              <button type="button" class="primary" id="setupAgree" data-text="readAgree"></button>
+              <button type="button" id="setupLater" data-text="notNow"></button>
+            </div>
+          </div>
+          <div class="bar" id="setupBar" aria-hidden="true" hidden><i></i></div>
+          <p id="setupStatus" role="status"></p>
+          <button type="button" class="primary" id="setupRetry" data-text="tryAgain" hidden></button>
+        </section>
+      </main>
+    </div>
+    <script src="language.js"></script>
+    <script src="letters.js"></script>
+    <script src="i18n.js"></script>
+    <script src="settings.js"></script>
+    <script src="welcome.js"></script>
+  </body>
+</html>

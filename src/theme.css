@@ -1,0 +1,39 @@
+/* Shared by the settings popup and the welcome page. */
+:root {
+  color-scheme: light dark;
+  --bg: #edf5f7; --card: #ffffff; --fg: #0e1b33; --muted: #475569; --line: #cbdbe3; --off: #64748b;
+  --accent: #006d77; --accent-hover: #00555d; --on-accent: #ffffff; --focus: #0b2149;
+  --warn-bg: #fff4cf; --warn-fg: #594300;
+  --navy: #0b2149; --turquoise: #5fe0d3; --yellow: #ffd23f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1428; --card: #14233f; --fg: #eef6fb; --muted: #b4c4d8; --line: #3a5278; --off: #7d8ea6;
+    --accent: #5fe0d3; --accent-hover: #8eece2; --on-accent: #06262b; --focus: #ffd23f;
+    --warn-bg: #3b300d; --warn-fg: #ffe7a0;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  overflow-wrap: anywhere;
+}
+:lang(ko) { word-break: keep-all; }
+button {
+  min-height: 48px; padding: 8px 22px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+button.primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+select {
+  min-height: 42px; padding: 4px 34px 4px 16px; border: 1px solid var(--line); border-radius: 999px;
+  appearance: none; background-color: var(--card); color: var(--fg); font: inherit; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 19px center, right 14px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+option { background: var(--card); color: var(--fg); }
+:is(button, select, input, a):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+[hidden] { display: none !important; }

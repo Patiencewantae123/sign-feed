@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Sign Feed</title>
+    <link rel="stylesheet" href="theme.css">
+    <style>
+      /* Chrome only shows 600px before it adds a scrollbar. */
+      body { width: 384px; font-size: 15px; }
+      header { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--navy); color: #fff; }
+      header img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
+      h1 { margin: 0; font-size: 18px; line-height: 1.25; }
+      header .owner { margin: 0; color: #c9d8ea; font-size: 12px; line-height: 1.35; }
+      main { padding: 12px 12px 10px; }
+      .card { margin-bottom: 10px; padding: 1px 14px; }
+      label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; }
+      label select { min-height: 36px; }
+      label + label { border-top: 1px solid var(--line); }
+      label:has(input) { cursor: pointer; }
+      input[type="checkbox"] {
+        flex: none; position: relative; width: 48px; height: 28px; margin: 0; border-radius: 999px;
+        appearance: none; background: var(--off); cursor: pointer;
+      }
+      input[type="checkbox"]::after {
+        content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px;
+        border-radius: 50%; background: #fff;
+      }
+      input[type="checkbox"]:checked { background: var(--accent); }
+      input[type="checkbox"]:checked::after { left: 24px; background: var(--on-accent); }
+      @media (prefers-reduced-motion: no-preference) { input[type="checkbox"]::after { transition: left 140ms; } }
+      @media (forced-colors: active) {
+        input[type="checkbox"] { width: 22px; height: 22px; appearance: auto; }
+        input[type="checkbox"]::after { content: none; }
+      }
+      p { margin: 0 4px 8px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+      #off p { margin: 6px 4px 16px; color: var(--fg); font-size: 16px; }
+      main button { width: 100%; }
+      #withdraw { min-height: 40px; background: transparent; }
+      .copyright { margin: 9px 0 0; font-size: 12px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="../icons/48.png" alt="">
+      <div>
+        <h1>Sign Feed</h1>
+        <p class="owner" data-text="owner"></p>
+      </div>
+    </header>
+    <main>
+      <div id="off" hidden>
+        <p data-text="offNotice"></p>
+        <button type="button" class="primary" id="review" data-text="review"></button>
+      </div>
+      <div id="on" hidden>
+        <div class="card">
+          <label><span data-text="enabled"></span><input type="checkbox" id="enabled"></label>
+          <label><span data-text="popOnVideo"></span><input type="checkbox" id="popOnVideo"></label>
+          <label><span data-text="readStart"></span><input type="checkbox" id="readVideo"></label>
+          <label><span data-text="autoplay"></span><input type="checkbox" id="autoplay"></label>
+        </div>
+        <div class="card">
+          <label>
+            <span data-text="uiLang"></span>
+            <select id="uiLang">
+              <option value="auto" data-text="auto"></option>
+              <option value="ko" lang="ko">한국어</option>
+              <option value="en" lang="en">English</option>
+            </select>
+          </label>
+          <label>
+            <span data-text="speed"></span>
+            <select id="letterMs">
+              <option value="1500" data-text="slow"></option>
+              <option value="900" data-text="normal"></option>
+              <option value="500" data-text="fast"></option>
+            </select>
+          </label>
+        </div>
+        <p data-text="tip"></p>
+        <p data-text="privacy"></p>
+        <button type="button" id="withdraw" data-text="withdraw"></button>
+      </div>
+      <p class="copyright" data-text="copyright"></p>
+    </main>
+    <script src="i18n.js"></script>
+    <script src="settings.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
