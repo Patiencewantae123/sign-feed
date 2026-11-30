@@ -1,6 +1,6 @@
 # Copyright and credits
 
-© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE. All rights reserved, except for third-party content.
+© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VICENT MWANIA. All rights reserved, except for third-party content.
 
 This notice covers only Sign Feed's own code and design. **It doesn't cover the third-party content listed below,** such as the sign pictures, sign clips and AI tools. Each item keeps its own licence. Nothing in this notice limits what those licences allow.
 

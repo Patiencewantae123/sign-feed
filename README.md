@@ -168,7 +168,7 @@ It asks for three permissions: `storage` saves your settings, `offscreen` runs t
 
 ## Copyright
 
-© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE. All rights reserved, except for third-party content. See [CREDITS.md](CREDITS.md).
+© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VICENT MWANIA. All rights reserved, except for third-party content. See [CREDITS.md](CREDITS.md).
 
 ## Development
 

@@ -157,7 +157,7 @@ test('the transcript light matches what is happening', () => {
 test('the copyright notice is on every screen, and leaves out third-party content', () => {
   for (const { copyright, owner } of Object.values(SF.STRINGS)) {
     assert.match(owner, /Chosun University.* · ICLAB NLP PROJECT$/);
-    for (const part of ['© 2026', 'Chosun University', 'ICLAB NLP PROJECT', 'PWG GICHUHI PATIENCE', 'All rights reserved']) assert.ok(copyright.includes(part), part);
+    for (const part of ['© 2026', 'Chosun University', 'ICLAB NLP PROJECT', 'PWG GICHUHI PATIENCE', 'VICENT MWANIA', 'All rights reserved']) assert.ok(copyright.includes(part), part);
   }
   assert.match(SF.STRINGS.en.copyright, /Chosun University.*except for third-party content/);
   assert.match(SF.STRINGS.ko.copyright, /조선대학교.*제3자 콘텐츠 제외/);

@@ -1,8 +1,8 @@
 {
   "name": "sign-feed-extension",
-  "author": "PWG GICHUHI PATIENCE, ICLAB NLP PROJECT, Chosun University",
+  "author": "PWG GICHUHI PATIENCE and VICENT MWANIA, ICLAB NLP PROJECT, Chosun University",
   "license": "SEE LICENSE IN CREDITS.md",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "scripts": { "test": "node --test" }
 }
