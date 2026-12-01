@@ -1,6 +1,6 @@
 # Sign Feed Privacy Policy
 
-**Last updated: December 1, 2026**
+
 
 Sign Feed is a Chrome extension designed to support accessibility by providing sign-language-related assistance for audio and video content, including English and Korean.
 
