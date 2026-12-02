@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "default_locale": "en",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "offscreen", "unlimitedStorage"],
@@ -31,6 +31,7 @@
         "src/icons.js",
         "src/panel.js",
         "src/reader.js",
+        "src/speech-languages.js",
         "src/live.js",
         "src/video.js",
         "src/content.js"

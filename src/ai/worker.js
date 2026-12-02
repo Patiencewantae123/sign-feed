@@ -42,8 +42,6 @@ const TOTAL_BYTES = 190e6; // only used to show progress
 const MAX_WAITING = 2; // if Whisper falls behind, skip older speech
 const RETRY_MS = [2000, 8000];
 
-const LANGUAGES = { ko: 'korean', en: 'english' };
-
 const clients = new Map();
 const status = { speech: 'off', screen: 'off', percent: 0 };
 const downloaded = new Map();
@@ -218,11 +216,17 @@ async function detectLanguage(audio) {
   return Object.fromEntries(codes.map((code, i) => [code.slice(2, -2), weights[i] / total]));
 }
 
+// Whisper language codes look like sw, en or haw.
+function isWhisperLanguage(code) {
+  return Object.hasOwn(whisper.model.generation_config.lang_to_id, `<|${code}|>`);
+}
+
 async function transcribe(client, audio) {
-  const lang = client.lang === 'auto' ? chooseLanguage(await detectLanguage(audio)) : client.lang;
+  const chosen = isWhisperLanguage(client.lang) ? client.lang : null;
+  const lang = chosen ?? chooseLanguage(await detectLanguage(audio));
   if (!lang) return { otherLanguage: true };
-  const { text } = await whisper(audio, { language: LANGUAGES[lang], task: 'transcribe', max_new_tokens: 96 });
-  return { text: cleanTranscript(text) };
+  const { text } = await whisper(audio, { language: lang, task: 'transcribe', max_new_tokens: 96 });
+  return { text: cleanTranscript(text), lang };
 }
 
 async function transcribeWaiting(client) {
@@ -231,10 +235,10 @@ async function transcribeWaiting(client) {
   try {
     while (client.waiting.length > 0) {
       const { audio, session } = client.waiting.shift();
-      const { text, otherLanguage } = await largeModel(() => transcribe(client, audio));
+      const { text, lang, otherLanguage } = await largeModel(() => transcribe(client, audio));
       if (!clients.has(client.id) || session !== client.session) continue;
       if (otherLanguage) postMessage({ type: 'otherLanguage', id: client.id, session });
-      else if (text) postMessage({ type: 'speech', id: client.id, session, text });
+      else if (text) postMessage({ type: 'speech', id: client.id, session, text, lang });
     }
   } finally {
     client.transcribing = false;
@@ -294,7 +298,8 @@ addEventListener('message', ({ data }) => {
   }
   if (type === 'start') {
     const client = clients.get(id) ?? { id, work: Promise.resolve(), transcribing: false };
-    Object.assign(client, { session, lang: Object.hasOwn(LANGUAGES, data.lang) ? data.lang : 'auto' });
+    // Any other value means detect the language.
+    Object.assign(client, { session, lang: /^[a-z]{2,3}$/.test(data.lang) ? data.lang : 'auto' });
     resetSpeech(client);
     clients.set(id, client);
     // This tries again, so don't report an old failure.

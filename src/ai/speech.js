@@ -85,11 +85,11 @@ export function createSegmenter() {
 const MIN_LANGUAGE_SCORE = 0.6;
 
 // scores: how likely each language is, such as { ko: 0.9, en: 0.05, sw: 0.01 }.
-// Returns 'ko' or 'en' if it's clearly one of those, otherwise null. Told to
-// expect the wrong language, Whisper writes sentences nobody said.
+// Returns the language if it's clear, otherwise null. Told to expect the wrong
+// language, Whisper writes sentences nobody said.
 export function chooseLanguage(scores) {
   const [best] = Object.entries(scores).sort(([, a], [, b]) => b - a);
-  return best && ['ko', 'en'].includes(best[0]) && best[1] >= MIN_LANGUAGE_SCORE ? best[0] : null;
+  return best && best[1] >= MIN_LANGUAGE_SCORE ? best[0] : null;
 }
 
 // Phrases Whisper often makes up, learned from video subtitles. A real one may

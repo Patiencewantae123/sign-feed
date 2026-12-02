@@ -297,7 +297,7 @@
       } else if (message.type === 'speech') {
         chunksSinceSpeech = 0;
         if (status.otherLanguage || status.noSpeech) setStatus({ otherLanguage: false, noSpeech: false });
-        onLine({ kind: 'speech', text: message.text });
+        onLine({ kind: 'speech', text: message.text, lang: message.lang });
       } else if (message.type === 'otherLanguage') {
         chunksSinceSpeech = 0;
         if (!status.otherLanguage || status.noSpeech) setStatus({ otherLanguage: true, noSpeech: false });

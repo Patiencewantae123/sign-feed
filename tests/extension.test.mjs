@@ -8,6 +8,7 @@ import '../src/settings.js';
 import '../src/sites.js';
 import '../src/icons.js';
 import '../src/reader.js';
+import '../src/speech-languages.js';
 import '../src/live.js';
 
 const SF = globalThis.SignFeed;
@@ -157,7 +158,7 @@ test('the transcript light matches what is happening', () => {
 test('the copyright notice is on every screen, and leaves out third-party content', () => {
   for (const { copyright, owner } of Object.values(SF.STRINGS)) {
     assert.match(owner, /Chosun University.* · ICLAB NLP PROJECT$/);
-    for (const part of ['© 2026', 'Chosun University', 'ICLAB NLP PROJECT', 'PWG GICHUHI PATIENCE', 'VICENT MWANIA', 'All rights reserved']) assert.ok(copyright.includes(part), part);
+    for (const part of ['© 2026', 'Chosun University', 'ICLAB NLP PROJECT', 'PWG GICHUHI PATIENCE', 'VINCENT MWANIA NGUNDI', 'All rights reserved']) assert.ok(copyright.includes(part), part);
   }
   assert.match(SF.STRINGS.en.copyright, /Chosun University.*except for third-party content/);
   assert.match(SF.STRINGS.ko.copyright, /조선대학교.*제3자 콘텐츠 제외/);
@@ -256,17 +257,44 @@ test('clips: words can be looked up, sources are credited, and no unused files a
   assert.deepEqual(bundled.filter((file) => !used.has(file)), []);
 });
 
-test('English and Korean text have the same keys and placeholders', () => {
-  const { en, ko } = SF.STRINGS;
-  assert.deepEqual(Object.keys(ko).sort(), Object.keys(en).sort());
+test('every interface language has the same keys and placeholders', () => {
+  const { en, ...others } = SF.STRINGS;
+  assert.deepEqual(Object.keys(others).sort(), ['ko', 'sw']);
   const slots = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
-  for (const key of Object.keys(en)) assert.deepEqual(slots(ko[key]), slots(en[key]), key);
+  for (const [lang, strings] of Object.entries(others)) {
+    assert.deepEqual(Object.keys(strings).sort(), Object.keys(en).sort(), lang);
+    for (const key of Object.keys(en)) assert.deepEqual(slots(strings[key]), slots(en[key]), `${lang}: ${key}`);
+  }
+});
+
+test('the language menus offer every interface language', () => {
+  for (const page of ['src/popup.html', 'src/welcome.html']) {
+    const html = readFileSync(new URL(page, root), 'utf8');
+    for (const lang of Object.keys(SF.STRINGS)) assert.ok(html.includes(`<option value="${lang}" lang="${lang}">`), `${page}: ${lang}`);
+  }
+  for (const lang of Object.keys(SF.STRINGS)) {
+    const { extName, extDescription } = json(`_locales/${lang}/messages.json`);
+    assert.equal(extName.message, 'Sign Feed');
+    assert.ok([...extDescription.message].length <= 132, lang);
+  }
+});
+
+test('speech languages are the 99 that Whisper base knows', () => {
+  const codes = SF.SPEECH_LANGUAGES;
+  assert.equal(codes.length, 99);
+  assert.equal(new Set(codes).size, 99);
+  for (const code of ['ko', 'en', 'sw', 'haw', 'jw']) assert.ok(codes.includes(code), code);
+  // Each one is a language the bundled library accepts.
+  const library = readFileSync(new URL('src/ai/lib/transformers.min.js', root), 'utf8');
+  assert.deepEqual(codes.filter((code) => !library.includes(`["${code}","`)), []);
 });
 
 test('interface language follows the setting, then the browser', () => {
   assert.equal(SF.translator('auto', 'ko-KR').lang, 'ko');
   assert.equal(SF.translator('auto', 'fr-FR').lang, 'en');
+  assert.equal(SF.translator('auto', 'sw-KE').lang, 'sw');
   assert.equal(SF.translator('en', 'ko-KR').lang, 'en');
+  assert.equal(SF.translator('sw', 'ko-KR').lang, 'sw');
 });
 
 test('recognises pages for watching one video, but not lists of videos', () => {

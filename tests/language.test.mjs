@@ -82,6 +82,23 @@ test('dictionary links encode the word', () => {
   ]);
   assert.equal(SF.dictionaryLinks({ text: 'Love', lang: 'en' })[0].url, 'https://www.signingsavvy.com/search/love');
   assert.deepEqual(SF.dictionaryLinks({ text: '7', lang: 'num' }), []);
+  // The dictionaries are for Korean and English, not Swahili.
+  assert.deepEqual(SF.dictionaryLinks({ text: 'habari', lang: 'latin' }), []);
+});
+
+test('speech in other languages: Latin letters are spelled, without English clips', () => {
+  assert.deepEqual(texts('Habari yako'), ['en:Habari', 'en:yako']);
+  const swahili = SF.tokenize('Habari yako', 'sw');
+  assert.deepEqual(swahili.map((w) => `${w.lang}:${w.text}`), ['latin:Habari', 'latin:yako']);
+  assert.equal(SF.spell(swahili[0]).map((l) => l.letter).join(''), 'habari');
+  // Kikuyu letters with a tilde are spelled as the plain letter.
+  assert.equal(SF.spell(SF.tokenize('mũndũ', 'sw')[0]).map((l) => l.letter).join(''), 'mundu');
+  assert.equal(SF.findClip(SF.tokenize('hello', 'sw')[0], { en: { hello: { file: 'x' } } }), null);
+  // English words in Korean speech still count as English.
+  assert.deepEqual(SF.tokenize('BTS 좋아요', 'ko').map((w) => w.lang), ['en', 'ko']);
+  assert.deepEqual(SF.tokenize('hello', 'en').map((w) => w.lang), ['en']);
+  // Scripts with no fingerspelling letters give no words.
+  assert.deepEqual(SF.tokenize('Привет', 'ru'), []);
 });
 
 test('captions: keeps only the new words', () => {

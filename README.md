@@ -1,12 +1,13 @@
 # Sign Feed
 
-**See social media in sign.** Sign Feed is a browser extension that shows Korean and English posts, video speech and on-screen text as fingerspelling, with sign clips for some English words.
+**See social media in sign.** Sign Feed is a browser extension that shows posts, video speech and on-screen text as fingerspelling, with sign clips for some English words. It reads speech in 99 languages, including Korean, English and Swahili.
 
-It works in Chrome and Edge (version 116 or later) on a computer. The menus are in Korean and English.
+It works in Chrome and Edge (version 116 or later) on a computer. The menus are in Korean, English and Swahili.
 
 | Version | Status |
 | --- | --- |
-| **0.6.1** | **Early version.** Submitted to the Chrome Web Store and waiting for review (30 November 2026) |
+| **0.7.0** | **Early version.** Adds Swahili menus and reads speech in 99 languages. It isn't in the Chrome Web Store yet. |
+| 0.6.2 | Adds Vincent Mwania Ngundi's full name to the copyright notice, and a **Check for updates** button. Prepared for the Chrome Web Store on 2 December 2026. |
 
 > **Sign Feed isn't a translator.** It goes word by word and doesn't use Korean Sign Language (KSL) or American Sign Language (ASL) grammar. Fluent signers haven't checked the letters or clips yet, and the AI makes mistakes. Please don't rely on it for anything important.
 
@@ -22,17 +23,18 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 | --- | --- |
 | **Show text in sign** | Adds a **Show in sign** (**수어로 보기**) button to many posts, comments, titles and descriptions. You can also select any text, except text you're typing. |
 | **Korean fingerspelling** | Splits Hangul into letters and shows them with KSL photos. Three letters don't have a photo yet. |
-| **English fingerspelling** | Shows all 26 letters with ASL drawings. |
+| **Latin-letter fingerspelling** | Shows all 26 letters with ASL drawings, for English and other languages written in Latin letters, such as Swahili. Letters with accents, such as *ũ*, are shown as the plain letter. |
 | **ASL sign clips** | Plays 96 clips of Deaf adults signing, covering 98 English words such as *hello*, *thanks*, *water* and *happy*. |
 | **Open on videos** | Opens a panel with the video's title or description when you watch a video. On YouTube, it's also designed to follow captions when they're on. |
-| **Read Korean and English speech** | Uses AI to turn speech into a live transcript. |
+| **Read speech in 99 languages** | Uses AI to turn speech into a live transcript. **Auto** finds the language, or you can choose it. It works best in English and Korean. |
 | **Read on-screen text** | Uses AI to read Korean and Latin letters shown in a video. |
 | **Show the transcript in sign** | Select any line to see it in sign. The panel keeps up to 40 recent lines. |
+| **Check for updates** | In the settings, checks the Chrome Web Store for a newer version and installs it. Chrome also checks by itself every few hours. A copy added from a folder can't update itself. |
 | **Process everything on your device** | The AI runs on your computer. Posts, sound and pictures aren't sent to us or an AI service. |
 | **Ask for permission** | Reads nothing on a page until you agree. Video reading asks separately. You can withdraw permission at any time. |
-| **Look words up** | Links to the Korean Sign Language Dictionary or Signing Savvy. |
+| **Look words up** | Links Korean words to the Korean Sign Language Dictionary, and English words to Signing Savvy. |
 | **Show where you are** | Highlights the current letter, labels it **KSL** or **ASL**, and shows your progress with a bar. |
-| **Fit how you use it** | Lets you change the language and speed, move the panel and use a keyboard. It also supports dark mode and reduced motion, and stays visible in many full-screen videos. |
+| **Fit how you use it** | Lets you change the menu language (Korean, English or Swahili) and speed, move the panel and use a keyboard. It also supports dark mode and reduced motion, and stays visible in many full-screen videos. |
 
 <details>
 <summary><b>All 98 words with ASL clips</b></summary>
@@ -47,7 +49,10 @@ airplane, any, apple, aunt, bad, because, bee, better, bird, black, blue, boy, b
 - **Show Korean words as signs.** There are no KSL word clips, so Korean words are always fingerspelled. English words without a clip are fingerspelled too.
 - **Show every letter and number.** ㅡ, ㅔ and ㅖ don't have a photo, so you'll see the written letter. Numbers also appear as written digits. The pictures don't show movement, including for the ASL letters J and Z.
 - **Read most singing.** Any lyrics it gets from singing may be wrong, but it may be able to read lyrics shown on screen.
-- **Read speech in other languages.** It only supports Korean and English speech, and may mistake another language for one of them.
+- **Read Kikuyu, Kamba or other languages the speech AI doesn't know.** It knows 99 languages, but Kikuyu and Kamba aren't among them. It may mistake them for Swahili or leave them out.
+- **Read other languages as well as English and Korean.** It makes many more mistakes in most other languages. In a small Swahili test, only about 20% of words were exactly right.
+- **Use Kenyan Sign Language letters.** Latin letters are shown with ASL drawings. Kenyan Sign Language's alphabet [comes mainly from the ASL alphabet](https://en.wikipedia.org/wiki/Kenyan_Sign_Language), but a Kenyan signer hasn't checked whether any letters differ.
+- **Fingerspell other writing systems,** such as Arabic, Cyrillic, Chinese or Japanese. Speech in these languages appears in the transcript, but can't be shown in sign.
 - **Describe what's happening in a video.** It reads words on screen, but doesn't describe people, actions or objects.
 - **Work in phone apps.**
 
@@ -95,7 +100,7 @@ Video reading is **off until you turn it on**. You can turn it on:
 
 If you haven't agreed to video reading yet, it asks first. Once it's on, it reads new videos by itself while the video panel is open and you're viewing that tab. A muted video can still be read.
 
-**Choosing a language:** leave it on **Auto**, which tries to leave out languages other than Korean and English. If you choose **한국어** or **English**, that check is off, so speech in other languages can turn into made-up sentences. YouTube sometimes plays a dubbed version. To hear the original, change **Audio track** in the video's settings.
+**Choosing a language:** leave it on **Auto**, which finds the language by itself. If it isn't sure, it leaves that speech out and says so. **한국어**, **English** and **Kiswahili** are at the top of the list, with the other 96 languages below. If you choose a language, it reads all speech as that language, so speech in another language can turn into made-up sentences. YouTube sometimes plays a dubbed version. To hear the original, change **Audio track** in the video's settings.
 
 ### If it isn't reading a video
 
@@ -105,7 +110,7 @@ Check the light and message at the top of the video panel:
 | --- | --- | --- |
 | 🟠 **Amber: "Video reading is off"** | It isn't reading the sound or picture. | Select **Read speech and screen text**. |
 | 🟠 **Amber, with a percentage** | It's getting ready. | Wait for it to finish. |
-| 🟢 **Green** | It's ready to read both speech and on-screen text. | Wait 10 to 15 seconds, or try a video with someone **talking** in Korean or English. If it doesn't hear clear talking for about 20 seconds, it says so. |
+| 🟢 **Green** | It's ready to read both speech and on-screen text. | Wait 10 to 15 seconds, or try a video with someone **talking**. English and Korean work best. If it doesn't hear clear talking for about 20 seconds, it says so. |
 | 🔴 **Red** | It can't read the speech, the on-screen text or both. | Read the message. Select **Try again** (**다시 시도**) if it's there. |
 
 Reading speech needs graphics that support the browser's WebGPU feature with `shader-f16`. Without it, only on-screen text can be read, and the panel says so.
@@ -127,7 +132,9 @@ We tested it with 10 Korean and 10 English sentences from [FLEURS](https://huggi
 | **Korean** | 18% | 24% |
 | **English** | 5% | 10% |
 
-**This was a small test, and real videos can be harder.** It used the same speech AI and corrected speech detector as the current version. After the test, we lowered one detector limit so that it catches more quiet speech after loud music. In tests with about 11 minutes of music and noise, this didn't let any extra sound through.
+**Swahili:** we played 3 Swahili FLEURS sentences through the extension, without music. **Auto** recognised Swahili by itself, but only about **20% of the words were exactly right**. For example, "Wana miguu yenye magamba" became "Wanda migui anye magamba". This counts whole words, so it isn't comparable with the letter counts above.
+
+**These were small tests, and real videos can be harder.** It used the same speech AI and corrected speech detector as the current version. After the test, we lowered one detector limit so that it catches more quiet speech after loud music. In tests with about 11 minutes of music and noise, this didn't let any extra sound through.
 
 **AI mistakes can be serious:**
 
@@ -138,7 +145,7 @@ We tested it with 10 Korean and 10 English sentences from [FLEURS](https://huggi
 
 ## Supported sites
 
-We tested the live sites on 30 November 2026, without signing in. **These results don't mean every post or video will work.** We haven't retested version 0.6.1 on these sites. It only changed the copyright notice and version number from 0.6.0. Unless another version is given, the results are from version 0.5.0 in Chrome.
+We tested the live sites on 30 November 2026, without signing in. **These results don't mean every post or video will work.** We haven't retested versions 0.6.1 or 0.6.2 on these sites. They only changed the copyright notice and version number from 0.6.0. Unless another version is given, the results are from version 0.5.0 in Chrome.
 
 | Site | What it's designed to use | Confirmed on the live site | Not confirmed |
 | --- | --- | --- | --- |
@@ -163,6 +170,7 @@ Sites change often, and this can stop buttons from appearing. If that happens, y
 This is all processed on your device. Sign Feed doesn't save it, send it to its developers, or use it for adverts or tracking. It only connects to other services in these cases:
 
 - **Dictionary links:** if you open one, that website receives the word.
+- **Updates:** Chrome checks the Chrome Web Store for new versions by itself. **Check for updates** asks it to check straight away.
 - **Video reading:** the AI models come from Hugging Face, which can see information such as your IP address. The AI library may contact it again later to check the files. It doesn't receive your posts, or any video sound or pictures.
 - **Source and licence links:** if you open one, your browser visits that website.
 
@@ -196,6 +204,10 @@ To update a letter in `src/letters.js`:
 - **If the picture is correct:** change its `status` to `'reviewed'`. Each main list sets the status for all its letters. To approve just one, add a line after the lists, such as `ksl['ㄱ'].status = 'reviewed';`.
 - **If it needs a new picture:** put the file in `signs/ksl/` or `signs/asl/`, then update the letter's `image`. Update its credit, source and licence details, and add the new credit to `CREDITS.md`. For ㅡ, ㅔ or ㅖ, use a new file name, because a test blocks the old ones.
 
+### Translate the menus
+
+The menus are in Korean, English and Swahili. **Kikuyu and Kamba menus need fluent speakers to write them.** Each menu language is a list in `src/i18n.js` with the same keys as English. Keep words in curly brackets, such as `{version}`, as they are. Then add the language to the menus in `src/popup.html` and `src/welcome.html`, add a `_locales` folder for it, and run `npm test`. Fluent speakers should also check the Swahili.
+
 ### Add sign clips
 
 **KSL word clips are needed most.** Only add videos you have permission to use and share, such as clips recorded with Deaf signers who agreed to it.
@@ -221,13 +233,15 @@ A clip for `사랑` also plays for `사랑을`. Sign Feed looks for the exact wo
 
 ## For developers
 
-There's nothing to install or build. To run the 44 code tests, use Node.js 22 or later:
+There's nothing to install or build. To run the 47 code tests, use Node.js 22 or later:
 
 ```
 npm test
 ```
 
-We also tested the final 0.6.1 store files in Chrome, mostly on sample pages. **All of these checks passed:** setup (16), AI (20), permission (19), general (28), video (32), video page addresses (11) and window resizing (8). All 98 words with clips also played correctly. These browser tests aren't included in this project.
+We also tested the final 0.6.1 store files in Chrome, mostly on sample pages. **All of these checks passed:** setup (16), AI (20), permission (19), general (28), video (32), video page addresses (11) and window resizing (8). All 98 words with clips also played correctly. Version 0.6.2 changed the copyright notice and added the **Check for updates** button. The button passed its own 16 checks, using pretend Chrome Web Store answers. We reran the setup (16), AI (20), permission (19), general (28), video (32), video page address (11) and window resizing (8) checks on its store files, and all of them passed.
+
+For 0.7.0, we ran the setup (16), AI (20), Swahili (10), permission (19), general (28), video (32), video page address (11), window resizing (8) and update button (16) checks on its store files, and all of them passed. All 98 words with clips played correctly. We also checked every screen in English, Korean and Swahili, in light and dark mode. These browser tests aren't included in this project.
 
 ### How video reading works
 
@@ -254,7 +268,8 @@ Every model uses a fixed version, set in `worker.js`. All except Whisper are als
 | `src/reader.js`, `src/live.js` | Capture sound and pictures, and show the transcript |
 | `src/language.js`, `src/letters.js` | Split words into letters, and choose the pictures and clips |
 | `src/sites.js` | Says where to find text on each site. **Update this if buttons stop appearing.** |
-| `src/i18n.js` | Korean and English menu text |
+| `src/i18n.js` | Korean, English and Swahili menu text |
+| `src/speech-languages.js` | The 99 languages the speech AI can read |
 | `src/settings.js`, `src/popup.*` | Settings |
 | `src/welcome.*`, `src/theme.css` | The permission and video reading setup page. Settings also use `theme.css`. |
 | `src/ai/` | The AI code and the engine files it needs |
@@ -265,11 +280,11 @@ Every model uses a fixed version, set in `worker.js`. All except Whisper are als
 
 - **What it reads, or how that information is used:** update the permission page and privacy policy, then raise `SF.CONSENT` in `src/settings.js`. Sign Feed will then ask everyone for permission again.
 - **Transformers.js:** we changed one line so that it loads the engine files in this project instead of files from a website. If you update the library, make the same change and keep the notice at the top of the file. A test checks this, because the Chrome Web Store doesn't allow extensions to load code from the internet.
-- **Design:** keep the hand in view in short windows, and the settings window under 600 pixels tall in both languages. Keep the area behind the hand light, because the drawings are black lines. Check the contrast in light and dark mode. The colours are also used in the [World Federation of the Deaf's flag](https://wfdeaf.org/deaf-flag/), but Sign Feed doesn't use the flag's design. It isn't connected to or endorsed by the Federation.
+- **Design:** keep the hand in view in short windows, and the settings window under 600 pixels tall in every menu language. Keep the area behind the hand light, because the drawings are black lines. Check the contrast in light and dark mode. The colours are also used in the [World Federation of the Deaf's flag](https://wfdeaf.org/deaf-flag/), but Sign Feed doesn't use the flag's design. It isn't connected to or endorsed by the Federation.
 
 ## Credits and copyright
 
-© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VICENT MWANIA. All rights reserved, except for third-party content.
+© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VINCENT MWANIA NGUNDI. All rights reserved, except for third-party content.
 
 The letter pictures, sign clips and AI tools belong to other people and keep their own licences. See [CREDITS.md](CREDITS.md) for details.
 

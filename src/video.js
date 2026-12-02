@@ -97,7 +97,7 @@
         // those while they're on. The line is still in the transcript.
         if (line.kind === 'speech' && Date.now() - captionSeenAt < CAPTIONS_ON_MS) return;
         if (panel.mode() === 'video' && SF.tokenize(line.text).length > 0) {
-          panel.offer(line.text, () => {}, NOTES[line.kind]);
+          panel.offer(line.text, () => {}, NOTES[line.kind], line.lang);
         }
       },
     });
@@ -124,7 +124,7 @@
         note: text ? (site.captions ? 'turnOnCaptions' : 'fromVideo') : null,
         emptyMessage: 'noVideoText',
         // Shows the transcript. Selecting a line shows it in sign.
-        extra: (t) => live.mount(t, (line) => panel.showNow(line.text, NOTES[line.kind])),
+        extra: (t) => live.mount(t, (line) => panel.showNow(line.text, NOTES[line.kind], line.lang)),
       });
       updateCaption();
       followVideo();

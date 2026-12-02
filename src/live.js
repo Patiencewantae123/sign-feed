@@ -4,12 +4,16 @@
   const SF = (globalThis.SignFeed ??= {});
 
   const MAX_LINES = 40;
-  const DEFAULTS = { readVideo: false, agreed: false, speechLang: 'auto' }; // speechLang: 'auto' | 'ko' | 'en'
+  const DEFAULTS = { readVideo: false, agreed: false, speechLang: 'auto' }; // speechLang: 'auto' or a Whisper code
+  // Shown first in the language menu, in their own language. The rest follow.
+  const MAIN_LANGUAGES = { ko: '한국어', en: 'English', sw: 'Kiswahili' };
 
   const LIVE_CSS = `
     .live { margin: 12px 0 0; padding: 12px; border-radius: 18px; background: var(--soft); }
     .live-controls { display: flex; flex-wrap: wrap; gap: 8px; }
     .live-controls > button { flex: 1; font-weight: 600; }
+    /* Long language names are cut short here, but shown in full in the list. */
+    .live-controls > select { flex: none; width: 8.5em; text-overflow: ellipsis; }
     .live .primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
     .live .primary:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
     .live p { margin: 8px 2px 0; }
@@ -222,10 +226,15 @@
       };
       const toggleLabel = make('span');
       const toggle = make('button', { type: 'button', className: 'live-toggle' }, SF.icon('speech'), SF.icon('stop'), toggleLabel);
+      // Other languages are named in the interface language, in its alphabetical order.
+      const names = new Intl.DisplayNames([t.lang], { type: 'language', fallback: 'code' });
+      const others = SF.SPEECH_LANGUAGES.filter((code) => !Object.hasOwn(MAIN_LANGUAGES, code))
+        .map((code) => make('option', { value: code, textContent: names.of(code === 'jw' ? 'jv' : code) }))
+        .sort((a, b) => a.textContent.localeCompare(b.textContent, t.lang));
       const lang = make('select', {},
         make('option', { value: 'auto', textContent: t('langAuto') }),
-        make('option', { value: 'ko', lang: 'ko', textContent: '한국어' }),
-        make('option', { value: 'en', lang: 'en', textContent: 'English' }));
+        ...Object.entries(MAIN_LANGUAGES).map(([code, name]) => make('option', { value: code, lang: code, textContent: name })),
+        make('optgroup', { label: t('langOther') }, ...others));
       lang.setAttribute('aria-label', t('speechLang'));
       lang.title = t('speechLang');
       const agree = make('button', { type: 'button', className: 'primary live-agree', textContent: t('readAgree') });

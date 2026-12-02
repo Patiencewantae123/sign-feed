@@ -11,9 +11,9 @@
       header img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
       h1 { margin: 0; font-size: 18px; line-height: 1.25; }
       header .owner { margin: 0; color: #c9d8ea; font-size: 12px; line-height: 1.35; }
-      main { padding: 12px 12px 10px; }
-      .card { margin-bottom: 10px; padding: 1px 14px; }
-      label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; }
+      main { padding: 10px 12px 8px; }
+      .card { margin-bottom: 8px; padding: 1px 14px; }
+      label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
       label select { min-height: 36px; }
       label + label { border-top: 1px solid var(--line); }
       label:has(input) { cursor: pointer; }
@@ -32,11 +32,18 @@
         input[type="checkbox"] { width: 22px; height: 22px; appearance: auto; }
         input[type="checkbox"]::after { content: none; }
       }
-      p { margin: 0 4px 8px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+      p { margin: 0 4px 6px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
       #off p { margin: 6px 4px 16px; color: var(--fg); font-size: 16px; }
       main button { width: 100%; }
-      #withdraw { min-height: 40px; background: transparent; }
-      .copyright { margin: 9px 0 0; font-size: 12px; text-align: center; }
+      #withdraw { min-height: 38px; background: transparent; }
+      .update {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        margin: 8px 4px 0; padding-top: 6px; border-top: 1px solid var(--line);
+        color: var(--muted); font-size: 12.5px; line-height: 1.4;
+      }
+      main .update button { flex: none; width: auto; min-height: 30px; padding: 3px 14px; font-size: 13px; }
+      main .update button:disabled { opacity: 0.6; cursor: wait; }
+      .copyright { margin: 6px 0 0; font-size: 12px; text-align: center; }
     </style>
   </head>
   <body>
@@ -66,6 +73,7 @@
               <option value="auto" data-text="auto"></option>
               <option value="ko" lang="ko">한국어</option>
               <option value="en" lang="en">English</option>
+              <option value="sw" lang="sw">Kiswahili</option>
             </select>
           </label>
           <label>
@@ -80,6 +88,10 @@
         <p data-text="tip"></p>
         <p data-text="privacy"></p>
         <button type="button" id="withdraw" data-text="withdraw"></button>
+      </div>
+      <div class="update">
+        <span id="updateStatus" role="status"></span>
+        <button type="button" id="update" data-text="updateCheck"></button>
       </div>
       <p class="copyright" data-text="copyright"></p>
     </main>

@@ -40,7 +40,7 @@
     };
   }
 
-  const ALPHABETS = { ko: ksl, en: asl };
+  const ALPHABETS = { ko: ksl, en: asl, latin: asl };
 
   // Where sets of sign clips come from. In signs/clips.json, "from" names one.
   const CLIP_SOURCES = {

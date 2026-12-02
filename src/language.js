@@ -55,14 +55,19 @@
     );
   }
 
+  // 'latin' is Latin letters in a language other than English, such as Swahili.
+  // They're spelled with the same letters as English.
   function spell({ text, lang }) {
     if (lang === 'ko') return spellKorean(text);
-    if (lang === 'en') return spellEnglish(text);
+    if (lang === 'en' || lang === 'latin') return spellEnglish(text);
     return [...text].map((letter, position) => ({ letter, from: null, position }));
   }
 
   // Splits where the script changes, so "BTS가" becomes "BTS" and "가".
-  function tokenize(text) {
+  // spoken: the language of a speech transcript, if known. Latin words count as
+  // English unless it's another language. Korean speech often has English words.
+  function tokenize(text, spoken = null) {
+    const latin = spoken && spoken !== 'en' && spoken !== 'ko' ? 'latin' : 'en';
     const clean = String(text ?? '').normalize('NFC').replace(LINK, ' ');
     return Array.from(clean.matchAll(WORD), ([match]) => {
       if (/^[0-9]/.test(match)) return { text: match, lang: 'num' };
@@ -70,7 +75,7 @@
         // ㅋㅋㅋㅋㅋㅋ is laughter. Two are enough to show it.
         return { text: match.replace(/([ㄱ-ㅎㅏ-ㅣ])\1{2,}/g, '$1$1'), lang: 'ko' };
       }
-      return { text: match, lang: 'en' };
+      return { text: match, lang: latin };
     });
   }
 
@@ -85,7 +90,8 @@
   }
 
   function dictionaryLinks(word) {
-    if (word.lang === 'num') return [];
+    // The dictionaries are for Korean and English words only.
+    if (word.lang === 'num' || word.lang === 'latin') return [];
     const base =
       word.lang === 'ko'
         ? 'https://sldict.korean.go.kr/front/search/searchAllList.do?searchKeyword='

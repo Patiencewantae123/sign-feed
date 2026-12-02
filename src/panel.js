@@ -424,8 +424,8 @@
 
       function drawLetter(step, word) {
         const info = SF.letterImage(word.lang, step.letter);
-        const glyph = word.lang === 'en' ? step.letter.toUpperCase() : step.letter;
-        const label = `${t(word.lang)}: ${glyph}`;
+        const glyph = word.lang === 'ko' ? step.letter : step.letter.toUpperCase();
+        const label = `${t(word.lang === 'latin' ? 'en' : word.lang)}: ${glyph}`;
         stage.replaceChildren(
           info.image
             ? el('img', { src: chrome.runtime.getURL(info.image), alt: label })
@@ -478,9 +478,10 @@
 
       // Replaces the text without rebuilding the panel, so its position and
       // keyboard focus stay the same.
-      function load(text, noteKey, startPlaying) {
+      // spoken: the language of a speech transcript line, if known.
+      function load(text, noteKey, startPlaying, spoken = null) {
         clearTimeout(timer);
-        const all = SF.tokenize(text);
+        const all = SF.tokenize(text, spoken);
         words = all.slice(0, MAX_WORDS).map((word) => ({ ...word, clip: SF.findClip(word, clips) }));
         current = -1;
         touched = false;
@@ -511,19 +512,19 @@
       }
 
       function showWaiting() {
-        const { text, onShow, noteKey } = waiting;
+        const { text, onShow, noteKey, spoken } = waiting;
         waiting = null;
         latest.hidden = true;
         source = 'caption';
         onShow();
-        load(text, noteKey, autoplay());
+        load(text, noteKey, autoplay(), spoken);
       }
 
       // Shows new text (a caption, or something read from the video) if that
       // won't interrupt the user. Otherwise keeps only the newest text, because
       // spelling can't keep up. Returns whether it was shown now.
-      function offer(text, onShow, noteKey = 'fromCaption') {
-        waiting = { text, onShow, noteKey };
+      function offer(text, onShow, noteKey = 'fromCaption', spoken = null) {
+        waiting = { text, onShow, noteKey, spoken };
         if (finished || (source === 'first' && !touched)) {
           showWaiting();
           return true;
@@ -572,9 +573,9 @@
         mode,
         offer,
         // The user picked this text, so show it straight away.
-        showNow(text, noteKey) {
+        showNow(text, noteKey, spoken = null) {
           source = 'caption';
-          load(text, noteKey, autoplay());
+          load(text, noteKey, autoplay(), spoken);
         },
         refit: position,
         stop() {
@@ -598,8 +599,8 @@
         if (view && !view.host.isConnected) close();
         return view?.mode ?? null;
       },
-      offer: (text, onShow, noteKey) => view?.offer(text, onShow, noteKey) ?? false,
-      showNow: (text, noteKey) => view?.showNow(text, noteKey),
+      offer: (text, onShow, noteKey, spoken) => view?.offer(text, onShow, noteKey, spoken) ?? false,
+      showNow: (text, noteKey, spoken) => view?.showNow(text, noteKey, spoken),
       bringToFront() {
         if (!view) return;
         bringToFront(view.host);

@@ -51,11 +51,12 @@ test('speech: each frame starts with the last 64 samples of the one before', () 
   assert.deepEqual([...a.slice(64)], [...first], 'an earlier result does not change');
 });
 
-test('speech: only accepts clear Korean or English', () => {
+test('speech: accepts any language, but only when it is clear', () => {
   assert.equal(chooseLanguage({ en: 0.02, ko: 0.95 }), 'ko');
   assert.equal(chooseLanguage({ en: 0.9, ko: 0.05 }), 'en');
-  assert.equal(chooseLanguage({ sw: 0.8, en: 0.15, ko: 0.01 }), null);
+  assert.equal(chooseLanguage({ sw: 0.8, en: 0.15, ko: 0.01 }), 'sw');
   assert.equal(chooseLanguage({ en: 0.4, ko: 0.3, ja: 0.3 }), null);
+  assert.equal(chooseLanguage({ sw: 0.55, en: 0.45 }), null);
   assert.equal(chooseLanguage({}), null);
 });
 
