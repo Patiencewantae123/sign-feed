@@ -32,7 +32,7 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 | **Check for updates** | In the settings, checks the Chrome Web Store for a newer version and installs it. Chrome also checks by itself every few hours. A copy added from a folder can't update itself. |
 | **Process everything on your device** | The AI runs on your computer. Posts, sound and pictures aren't sent to us or an AI service. |
 | **Ask for permission** | Reads nothing on a page until you agree. Video reading asks separately. You can withdraw permission at any time. |
-| **Look words up** | Links Korean words to the Korean Sign Language Dictionary, and English words to Signing Savvy. |
+| **Look words up** | Links Korean words to the Korean Sign Language Dictionary, and English words to Signing Savvy. Sign Feed can't tell which language a post is in, so Swahili words in posts also get a Signing Savvy link, which won't find them. |
 | **Show where you are** | Highlights the current letter, labels it **KSL** or **ASL**, and shows your progress with a bar. |
 | **Fit how you use it** | Lets you change the menu language (Korean, English or Swahili) and speed, move the panel and use a keyboard. It also supports dark mode and reduced motion, and stays visible in many full-screen videos. |
 
