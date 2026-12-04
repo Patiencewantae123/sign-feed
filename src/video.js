@@ -81,7 +81,22 @@
   }
 
   const CAPTIONS_ON_MS = 10000; // captions count as on for this long after the last one
+  const SPEECH_FIRST_MS = 30000; // screen text waits this long after the last speech or caption
   const NOTES = { speech: 'fromSpeech', screen: 'fromScreen' };
+
+  // Whether a line read from the video is shown in sign, as its rank for
+  // panel.offer(): 2 for speech, 1 for screen text, or 0 to keep it in the
+  // transcript only. heardAt and captionSeenAt are when speech and captions were
+  // last seen.
+  //
+  // The site's own captions are more reliable than AI speech reading, so they're
+  // used while they're on. Screen text is often a title, a name or a logo, so
+  // it's shown only when nothing has been said for a while. Otherwise it would
+  // keep pushing out the speech, which arrives later.
+  function signRank(kind, now, { heardAt, captionSeenAt }) {
+    if (kind === 'speech') return now - captionSeenAt < CAPTIONS_ON_MS ? 0 : 2;
+    return now - Math.max(heardAt, captionSeenAt) < SPEECH_FIRST_MS ? 0 : 1;
+  }
 
   async function watchVideos({ site, settings, clips, panel, createButton }) {
     let current = null; // { video, page, key, text }
@@ -89,15 +104,17 @@
     let handledKey = null; // already opened for this video, so don't open again
     let lastCaption = '';
     let captionSeenAt = 0;
+    let heardAt = 0; // when the last speech line arrived
     let buttonHost = null;
     let stopped = false;
     const live = await SF.createLive({
       onNewLine(line) {
-        // The site's own captions are more reliable than AI speech reading, so use
-        // those while they're on. The line is still in the transcript.
-        if (line.kind === 'speech' && Date.now() - captionSeenAt < CAPTIONS_ON_MS) return;
-        if (panel.mode() === 'video' && SF.tokenize(line.text).length > 0) {
-          panel.offer(line.text, () => {}, NOTES[line.kind], line.lang);
+        const now = Date.now();
+        const rank = signRank(line.kind, now, { heardAt, captionSeenAt });
+        if (line.kind === 'speech') heardAt = now;
+        // A line that isn't shown is still in the transcript.
+        if (rank > 0 && panel.mode() === 'video' && SF.tokenize(line.text).length > 0) {
+          panel.offer(line.text, () => {}, NOTES[line.kind], line.lang, rank);
         }
       },
     });
@@ -110,6 +127,7 @@
     function openFor({ video, text }, opener = null) {
       handledKey = current.key;
       lastCaption = '';
+      heardAt = 0; // speech from the last video doesn't hold back this one's screen text
       panel.open(text, {
         clips,
         settings,
@@ -224,5 +242,5 @@
     };
   }
 
-  Object.assign(SF, { watchVideos });
+  Object.assign(SF, { watchVideos, signRank });
 })();

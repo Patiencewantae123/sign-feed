@@ -10,6 +10,7 @@ import '../src/icons.js';
 import '../src/reader.js';
 import '../src/speech-languages.js';
 import '../src/live.js';
+import '../src/video.js';
 
 const SF = globalThis.SignFeed;
 const root = new URL('../', import.meta.url);
@@ -153,6 +154,26 @@ test('the transcript light matches what is happening', () => {
   assert.equal(state({ speech: 'ready', screen: 'ready', soundBlocked: true }), 'problem');
   assert.equal(state({ speech: 'ready', screen: 'ready', noSpeech: true }), 'reading');
   assert.equal(state({ speech: 'failed', screen: 'failed' }), 'problem');
+});
+
+test('the sign follows speech, and screen text only when nothing is said', () => {
+  const s = 1000;
+  const now = 1000 * s;
+  const rank = (kind, heardAgo, captionAgo) => SF.signRank(kind, now, { heardAt: now - heardAgo * s, captionSeenAt: now - captionAgo * s });
+  const never = 1e6;
+  // Speech is shown, and matters more than screen text.
+  assert.equal(rank('speech', never, never), 2);
+  assert.equal(rank('speech', 2, never), 2);
+  // The site's captions are used instead of speech while they're on.
+  assert.equal(rank('speech', never, 3), 0);
+  assert.equal(rank('speech', never, 11), 2);
+  // Screen text is shown when nothing has been said, such as before speech starts.
+  assert.equal(rank('screen', never, never), 1);
+  // It stays in the transcript while speech or captions are coming.
+  assert.equal(rank('screen', 5, never), 0);
+  assert.equal(rank('screen', 29, never), 0);
+  assert.equal(rank('screen', never, 5), 0);
+  assert.equal(rank('screen', 31, 31), 1);
 });
 
 test('the copyright notice is on every screen, and leaves out third-party content', () => {

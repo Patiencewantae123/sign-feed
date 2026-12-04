@@ -332,8 +332,10 @@
       let playing = false;
       let finished = false; // reached the end without being stopped
       let touched = false; // the user has used the controls for this text
-      let source = 'first'; // 'first' | 'caption'
-      let waiting = null; // newest text that hasn't been shown: { text, onShow, noteKey }
+      // How much the text being shown matters: 0 for the text the panel opened
+      // with, then what offer() was given. Text the user picked counts as 2.
+      let rank = 0;
+      let waiting = null; // newest text that hasn't been shown: { text, onShow, noteKey, spoken, rank }
       let timer = 0;
       let drawn = 0; // goes up with each draw, so events from an old clip are ignored
 
@@ -513,9 +515,9 @@
 
       function showWaiting() {
         const { text, onShow, noteKey, spoken } = waiting;
+        rank = waiting.rank;
         waiting = null;
         latest.hidden = true;
-        source = 'caption';
         onShow();
         load(text, noteKey, autoplay(), spoken);
       }
@@ -523,9 +525,14 @@
       // Shows new text (a caption, or something read from the video) if that
       // won't interrupt the user. Otherwise keeps only the newest text, because
       // spelling can't keep up. Returns whether it was shown now.
-      function offer(text, onShow, noteKey = 'fromCaption', spoken = null) {
-        waiting = { text, onShow, noteKey, spoken };
-        if (finished || (source === 'first' && !touched)) {
+      //
+      // newRank says how much the text matters: 2 for speech and captions, 1 for
+      // text read from the screen. Text that matters more replaces what's playing
+      // by itself. Text that matters less never replaces text that's waiting.
+      function offer(text, onShow, noteKey = 'fromCaption', spoken = null, newRank = 2) {
+        if (waiting && newRank < waiting.rank) return false;
+        waiting = { text, onShow, noteKey, spoken, rank: newRank };
+        if (finished || (!touched && newRank > rank)) {
           showWaiting();
           return true;
         }
@@ -574,7 +581,7 @@
         offer,
         // The user picked this text, so show it straight away.
         showNow(text, noteKey, spoken = null) {
-          source = 'caption';
+          rank = 2;
           load(text, noteKey, autoplay(), spoken);
         },
         refit: position,
@@ -599,7 +606,7 @@
         if (view && !view.host.isConnected) close();
         return view?.mode ?? null;
       },
-      offer: (text, onShow, noteKey, spoken) => view?.offer(text, onShow, noteKey, spoken) ?? false,
+      offer: (text, onShow, noteKey, spoken, rank) => view?.offer(text, onShow, noteKey, spoken, rank) ?? false,
       showNow: (text, noteKey, spoken) => view?.showNow(text, noteKey, spoken),
       bringToFront() {
         if (!view) return;

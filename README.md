@@ -87,6 +87,7 @@ If a text has more than 120 words, only the first 120 are shown. If your device 
 - **Opening it yourself:** select **Show in sign** at the top left of the video. Smaller videos in a feed only get this button.
 - **Closing:** if you close the panel, it stays closed until the video or its text changes.
 - **Moving:** drag the top of the panel. If the window changes size, the panel goes back to where you put it, or beside the video if you haven't moved it. If there isn't room there, it may cover part of the video.
+- **Speech comes first:** while video reading is on, the sign follows what's said, or the video's captions if they're on. On-screen text, such as titles and names, is shown in sign only when nothing has been said for 30 seconds, for example before the talking starts. It's always in the transcript, so you can select it to see it in sign.
 - **Newest text:** fingerspelling is slower than speech, so some text is skipped. Select **Show latest** (**최신 내용 보기**) to see the newest text in sign.
 - **Full screen:** the panel can stay on top. If a site makes only the video itself full screen, you may see the panel but not be able to select anything in it.
 
