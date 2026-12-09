@@ -29,6 +29,7 @@
         "src/settings.js",
         "src/sites.js",
         "src/icons.js",
+        "src/text-language.js",
         "src/panel.js",
         "src/reader.js",
         "src/speech-languages.js",

@@ -8,6 +8,8 @@
   const GAP_MS = 140; // blank moment between letters, so doubled letters are visible
   const MARGIN = 16;
   const SPEEDS = { slow: 1500, normal: 900, fast: 500 };
+  // A letter that can't be spelled: not Latin and not Korean, such as Arabic or Cyrillic.
+  const OTHER_LETTERS = /[^\P{L}\p{Script=Latin}\p{Script=Hangul}]/u;
 
   // Navy, turquoise and yellow. The area behind the hand stays light in dark mode,
   // because the drawings are black lines.
@@ -336,6 +338,8 @@
       // with, then what offer() was given. Text the user picked counts as 2.
       let rank = 0;
       let waiting = null; // newest text that hasn't been shown: { text, onShow, noteKey, spoken, rank }
+      let loads = 0; // goes up with each text, so a late answer about an older one is ignored
+      let textLang = null; // the language of the text shown, if known
       let timer = 0;
       let drawn = 0; // goes up with each draw, so events from an old clip are ignored
 
@@ -427,7 +431,10 @@
       function drawLetter(step, word) {
         const info = SF.letterImage(word.lang, step.letter);
         const glyph = word.lang === 'ko' ? step.letter : step.letter.toUpperCase();
-        const label = `${t(word.lang === 'latin' ? 'en' : word.lang)}: ${glyph}`;
+        // Latin letters in a language other than English say which language, such
+        // as "Swahili · Fingerspelling (ASL letters)".
+        const language = word.lang === 'latin' ? SF.languageName(textLang, t.lang) : null;
+        const label = `${language ? `${language} · ` : ''}${t(word.lang === 'latin' ? 'en' : word.lang)}: ${glyph}`;
         stage.replaceChildren(
           info.image
             ? el('img', { src: chrome.runtime.getURL(info.image), alt: label })
@@ -480,8 +487,12 @@
 
       // Replaces the text without rebuilding the panel, so its position and
       // keyboard focus stay the same.
-      // spoken: the language of a speech transcript line, if known.
+      // spoken: the language of the text if known, such as a speech line's.
+      // Otherwise the browser is asked, and Latin letters count as English until
+      // it answers, usually within a few milliseconds.
       function load(text, noteKey, startPlaying, spoken = null) {
+        const id = ++loads;
+        textLang = spoken;
         clearTimeout(timer);
         const all = SF.tokenize(text, spoken);
         words = all.slice(0, MAX_WORDS).map((word) => ({ ...word, clip: SF.findClip(word, clips) }));
@@ -495,10 +506,17 @@
         player.hidden = words.length === 0;
         if (words.length === 0) {
           empty.textContent = t(options.emptyMessage ?? 'nothing');
+          if (spoken) nameOtherLetters(text, spoken);
+          else findLanguage(id, text, noteKey);
           return;
         }
-        truncated.hidden = all.length <= words.length;
-        truncated.textContent = t('truncated', { shown: words.length, total: all.length });
+        // Say when words are left out: past the word limit, or written in letters
+        // that can't be spelled, such as Arabic or Cyrillic.
+        const notes = [];
+        if (all.length > words.length) notes.push(t('truncated', { shown: words.length, total: all.length }));
+        if (OTHER_LETTERS.test(text)) notes.push(t('skippedLetters'));
+        truncated.hidden = notes.length === 0;
+        truncated.textContent = notes.join(' ');
         chips = words.map((word, wordIndex) => {
           const chip = el('button', { type: 'button', textContent: word.text });
           chip.addEventListener('click', () => {
@@ -511,6 +529,26 @@
         buildSteps();
         setPlaying(startPlaying);
         show(0);
+        if (spoken === null) findLanguage(id, text, noteKey);
+      }
+
+      // Asks the browser which language the text is in. Latin letters in another
+      // language are then spelled without English sign clips or dictionaries, and
+      // text that can't be spelled names its language.
+      function findLanguage(id, text, noteKey) {
+        SF.detectTextLanguage(text).then((lang) => {
+          if (id !== loads || !lang || lang === 'en' || lang === 'ko') return;
+          if (words.length === 0) nameOtherLetters(text, lang);
+          else if (!touched && words.some((word) => word.lang === 'en')) load(text, noteKey, playing, lang);
+          else textLang = lang;
+        });
+      }
+
+      // Nothing to spell: if it's in letters that can't be spelled, say which
+      // language, such as "Arabic text can't be shown in sign".
+      function nameOtherLetters(text, lang) {
+        const name = ['en', 'ko'].includes(lang) ? null : SF.languageName(lang, t.lang);
+        if (name && OTHER_LETTERS.test(text)) empty.textContent = t('otherLetters', { language: name });
       }
 
       function showWaiting() {

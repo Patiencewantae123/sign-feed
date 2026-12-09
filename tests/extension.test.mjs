@@ -11,6 +11,7 @@ import '../src/reader.js';
 import '../src/speech-languages.js';
 import '../src/live.js';
 import '../src/video.js';
+import '../src/text-language.js';
 
 const SF = globalThis.SignFeed;
 const root = new URL('../', import.meta.url);
@@ -154,6 +155,54 @@ test('the transcript light matches what is happening', () => {
   assert.equal(state({ speech: 'ready', screen: 'ready', soundBlocked: true }), 'problem');
   assert.equal(state({ speech: 'ready', screen: 'ready', noSpeech: true }), 'reading');
   assert.equal(state({ speech: 'failed', screen: 'failed' }), 'problem');
+});
+
+test('written text languages are the ones on the XLM-RoBERTa model card', () => {
+  const codes = SF.XLMR_LANGUAGES;
+  assert.equal(codes.length, 93);
+  assert.equal(new Set(codes).size, 93);
+  for (const code of ['ko', 'en', 'sw', 'ar', 'zh', 'he', 'tl']) assert.ok(codes.includes(code), code);
+  // Kikuyu and Kamba aren't among them.
+  for (const code of ['ki', 'kam']) assert.ok(!codes.includes(code), code);
+});
+
+test('the language of written text is used only when it is clear', () => {
+  const found = (language, isReliable = false) => ({ isReliable, languages: [{ language, percentage: 100 }] });
+  const swahili = 'Habari za asubuhi! Leo ni siku nzuri sana kwa kwenda sokoni na familia yangu yote.';
+  assert.ok([...swahili].length >= 75);
+  assert.equal(SF.chooseTextLanguage(swahili, found('sw')), 'sw');
+  // Short Latin text stays English unless the detector is sure, and even then needs 40 characters.
+  assert.equal(SF.chooseTextLanguage('Asante sana kwa video hii', found('sw')), null);
+  assert.equal(SF.chooseTextLanguage('Asante sana kwa video hii', found('sw', true)), null);
+  assert.equal(SF.chooseTextLanguage('Asante sana kwa video hii, imenisaidia sana', found('sw', true)), 'sw');
+  // Common English words keep it English, so English clips are kept.
+  assert.equal(SF.chooseTextLanguage(`${swahili} Thank you for the video`, found('sw', true)), null);
+  assert.equal(SF.chooseTextLanguage(swahili, found('en')), 'en');
+  // The browser's codes for Hebrew and Tagalog, and other writing systems at any length.
+  assert.equal(SF.chooseTextLanguage('שלום לכולם', found('iw')), 'he');
+  assert.equal(SF.chooseTextLanguage('Maraming salamat sa video na ito, nakatulong ito sa akin nang sobra talaga ngayon', found('fil')), 'tl');
+  assert.equal(SF.chooseTextLanguage('شكرا جزيلا', found('ar')), 'ar');
+  assert.equal(SF.chooseTextLanguage('谢谢', found('zh-Hant')), 'zh');
+  // Not an XLM-RoBERTa language, or no answer.
+  assert.equal(SF.chooseTextLanguage(swahili, found('zu', true)), null);
+  assert.equal(SF.chooseTextLanguage(swahili, { isReliable: false, languages: [] }), null);
+  assert.equal(SF.chooseTextLanguage('', null), null);
+});
+
+test('language names follow the interface language', () => {
+  assert.equal(SF.languageName('sw', 'en'), 'Swahili');
+  assert.equal(SF.languageName('ar', 'sw'), 'Kiarabu');
+  assert.equal(SF.languageName('ar', 'ko'), '아랍어');
+  assert.equal(SF.languageName('xx', 'en'), null);
+});
+
+test('text in a language other than English is spelled without English clips', () => {
+  const clips = json('signs/clips.json');
+  const english = SF.tokenize('no water', null);
+  assert.ok(english.every((word) => SF.findClip(word, clips)));
+  const spanish = SF.tokenize('no water', 'es');
+  assert.ok(spanish.every((word) => word.lang === 'latin' && !SF.findClip(word, clips)));
+  assert.deepEqual(SF.dictionaryLinks(spanish[0]), []);
 });
 
 test('the sign follows speech, and screen text only when nothing is said', () => {
