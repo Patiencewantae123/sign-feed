@@ -189,6 +189,26 @@ test('the language of written text is used only when it is clear', () => {
   assert.equal(SF.chooseTextLanguage('', null), null);
 });
 
+test('Kikuyu and Kamba text is not taken for English, or named as another language', () => {
+  const found = (language, isReliable = false) => ({ isReliable, languages: [{ language, percentage: 100 }] });
+  // The detector names other languages for these. Short text works too, since
+  // English doesn't use ĩ or ũ.
+  assert.equal(SF.chooseTextLanguage('Ngai akurathime mũno', found('vi')), 'und');
+  assert.equal(SF.chooseTextLanguage('Nĩ ngũgũcokeria ngaatho nĩ ũndũ wa vidio ĩno', found('sk', true)), 'und');
+  assert.equal(SF.chooseTextLanguage('Nĩ nesa mũno', found('sw')), 'und');
+  assert.equal(SF.chooseTextLanguage('Nĩ nesa mũno', found('ny')), 'und');
+  assert.equal(SF.chooseTextLanguage('Ngai akurathime mũno', null), 'und');
+  // Mixed with English keeps English clips.
+  assert.equal(SF.chooseTextLanguage('Thank you mũno', found('en')), null);
+  // Vietnamese also writes ĩ, with its own letters such as ơ and đ.
+  const vietnamese = 'Cảm ơn bạn rất nhiều, video này giúp tôi hiểu kĩ hơn về ngôn ngữ ký hiệu của người Điếc';
+  assert.equal(SF.chooseTextLanguage(vietnamese, found('vi')), 'vi');
+  assert.equal(SF.chooseTextLanguage(vietnamese.normalize('NFD'), found('vi')), 'vi');
+  // Text in Latin letters is spelled without English clips, and no language is named.
+  assert.ok(SF.tokenize('Ngai akurathime mũno', 'und').every((word) => word.lang === 'latin'));
+  assert.equal(SF.languageName('und', 'en'), null);
+});
+
 test('language names follow the interface language', () => {
   assert.equal(SF.languageName('sw', 'en'), 'Swahili');
   assert.equal(SF.languageName('ar', 'sw'), 'Kiarabu');

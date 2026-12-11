@@ -39,40 +39,61 @@
     'when', 'not', 'but',
   ]);
 
+  // Not English, but the language isn't known, so no name is shown.
+  const UNKNOWN = 'und';
+
+  // Kikuyu and Kamba write ĩ and ũ. The detector doesn't know these languages
+  // and names others for them, such as Vietnamese, Slovak or Swahili. Of
+  // XLM-RoBERTa's languages, only Vietnamese uses ĩ and ũ, always with letters
+  // such as ơ, ư, â or đ. In FLORES-200, 1,008 of 1,012 Kikuyu sentences had ĩ or
+  // ũ without these, and no Vietnamese sentence did.
+  const KIKUYU_KAMBA_LETTERS = /[ĩũ]/iu;
+  // After splitting letters from their marks: â ê ô, ă, ơ ư, hooks, dots below, đ.
+  const VIETNAMESE_MARKS = /[̛̣̂̆̉đ]/iu;
+
   function normalize(code) {
     const plain = String(code ?? '');
     return ALIASES[plain] ?? ALIASES[plain.split('-')[0]] ?? plain.split('-')[0];
   }
 
+  function hasEnglishWord(text) {
+    return text.toLowerCase().replace(/’/g, "'").split(/[^\p{L}']+/u).some((word) => ENGLISH_WORDS.has(word));
+  }
+
   // text: what was checked. found: the detector's answer, as
   // { isReliable, languages: [{ language, percentage }] }.
-  // Returns an XLM-RoBERTa language code, or null if it isn't clear enough.
+  // Returns an XLM-RoBERTa language code, UNKNOWN for text that isn't English
+  // but whose language can't be named, or null if it isn't clear enough.
   function chooseTextLanguage(text, found) {
+    const clean = String(text ?? '').normalize('NFC');
+    if (KIKUYU_KAMBA_LETTERS.test(clean) && !VIETNAMESE_MARKS.test(clean.normalize('NFD'))) {
+      return hasEnglishWord(clean) ? null : UNKNOWN;
+    }
     const code = normalize(found?.languages?.[0]?.language);
     if (!KNOWN.has(code)) return null;
-    const clean = String(text ?? '').normalize('NFC');
     // Only Latin letters can be mistaken for English. Other writing systems
     // narrow down the language by themselves.
     if (!/\p{Script=Latin}/u.test(clean)) return code;
     if (code === 'en') return 'en';
     const length = [...clean.trim()].length;
     if (length < (found.isReliable ? MIN_LATIN_CHARS_SURE : MIN_LATIN_CHARS)) return null;
-    const words = clean.toLowerCase().replace(/’/g, "'").split(/[^\p{L}']+/u);
-    return words.some((word) => ENGLISH_WORDS.has(word)) ? null : code;
+    return hasEnglishWord(clean) ? null : code;
   }
 
   async function detectTextLanguage(text) {
     const detect = globalThis.chrome?.i18n?.detectLanguage;
-    if (!detect || !String(text ?? '').trim()) return null;
+    if (!String(text ?? '').trim()) return null;
+    if (!detect) return chooseTextLanguage(text, null);
     try {
       return chooseTextLanguage(text, await chrome.i18n.detectLanguage(String(text)));
     } catch {
-      return null; // for example, the extension was reloaded
+      return chooseTextLanguage(text, null); // for example, the extension was reloaded
     }
   }
 
   // The language's name in the interface language, such as "Kiswahili" or "스와힐리어".
   function languageName(code, uiLang) {
+    if (!code || code === UNKNOWN) return null;
     try {
       const name = new Intl.DisplayNames([uiLang], { type: 'language', fallback: 'none' }).of(code === 'jw' ? 'jv' : code);
       return name && name !== code ? name : null;

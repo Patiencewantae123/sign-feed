@@ -1,12 +1,12 @@
 # Sign Feed
 
-**See social media in sign.** Sign Feed is a browser extension that shows posts, video speech and on-screen text as fingerspelling, with sign clips for some English words. It reads speech in 99 languages, including Korean, English and Swahili.
+**See social media in sign.** Sign Feed is a browser extension that shows posts, video speech and on-screen text as fingerspelling, with sign clips for some English words. It reads speech in 99 languages, including Korean, English and Swahili, and finds which language a post is in.
 
 It works in Chrome and Edge (version 116 or later) on a computer. The menus are in Korean, English and Swahili.
 
 | Version | Status |
 | --- | --- |
-| **0.7.0** | **Early version.** Adds Swahili menus and reads speech in 99 languages. It isn't in the Chrome Web Store yet. |
+| **0.7.0** | **Early version.** Adds Swahili menus, reads speech in 99 languages, and finds the language of posts and on-screen text. It isn't in the Chrome Web Store yet. |
 | 0.6.2 | Adds Vincent Mwania Ngundi's full name to the copyright notice, and a **Check for updates** button. Prepared for the Chrome Web Store on 2 December 2026. |
 
 > **Sign Feed isn't a translator.** It goes word by word and doesn't use Korean Sign Language (KSL) or American Sign Language (ASL) grammar. Fluent signers haven't checked the letters or clips yet, and the AI makes mistakes. Please don't rely on it for anything important.
@@ -23,7 +23,8 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 | --- | --- |
 | **Show text in sign** | Adds a **Show in sign** (**수어로 보기**) button to many posts, comments, titles and descriptions. You can also select any text, except text you're typing. |
 | **Korean fingerspelling** | Splits Hangul into letters and shows them with KSL photos. Three letters don't have a photo yet. |
-| **Latin-letter fingerspelling** | Shows all 26 letters with ASL drawings, for English and other languages written in Latin letters, such as Swahili. Letters with accents, such as *ũ*, are shown as the plain letter. |
+| **Latin-letter fingerspelling** | Shows all 26 letters with ASL drawings, for English and other languages written in Latin letters, such as Swahili. Letters with accents, such as *ũ*, are shown as the plain letter. When it knows the language, the panel names it, such as **Swahili · Fingerspelling (ASL letters)**. |
+| **Find the language of text** | Finds which language a post, title or line of on-screen text is in. It covers the 100 languages of the [XLM-RoBERTa](https://huggingface.co/FacebookAI/xlm-roberta-base) AI model, but uses the browser's own language detector instead of downloading that model. Words in another language are then fingerspelled, instead of getting English sign clips that look right but mean something else, such as *no* in Spanish. Text with *ĩ* or *ũ*, as in Kikuyu and Kamba, is never treated as English. [How well it works](#how-well-does-it-find-the-language-of-text) |
 | **ASL sign clips** | Plays 96 clips of Deaf adults signing, covering 98 English words such as *hello*, *thanks*, *water* and *happy*. |
 | **Open on videos** | Opens a panel with the video's title or description when you watch a video. On YouTube, it's also designed to follow captions when they're on. |
 | **Read speech in 99 languages** | Uses AI to turn speech into a live transcript. **Auto** finds the language, or you can choose it. It works best in English and Korean. |
@@ -32,7 +33,7 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 | **Check for updates** | In the settings, checks the Chrome Web Store for a newer version and installs it. Chrome also checks by itself every few hours. A copy added from a folder can't update itself. |
 | **Process everything on your device** | The AI runs on your computer. Posts, sound and pictures aren't sent to us or an AI service. |
 | **Ask for permission** | Reads nothing on a page until you agree. Video reading asks separately. You can withdraw permission at any time. |
-| **Look words up** | Links Korean words to the Korean Sign Language Dictionary, and English words to Signing Savvy. Sign Feed can't tell which language a post is in, so Swahili words in posts also get a Signing Savvy link, which won't find them. |
+| **Look words up** | Links Korean words to the Korean Sign Language Dictionary, and English words to Signing Savvy. Words in a post found to be in another language don't get a link. Short posts are treated as English, so a short Swahili post still gets Signing Savvy links, which won't find its words. |
 | **Show where you are** | Highlights the current letter, labels it **KSL** or **ASL**, and shows your progress with a bar. |
 | **Fit how you use it** | Lets you change the menu language (Korean, English or Swahili) and speed, move the panel and use a keyboard. It also supports dark mode and reduced motion, and stays visible in many full-screen videos. |
 
@@ -52,7 +53,8 @@ airplane, any, apple, aunt, bad, because, bee, better, bird, black, blue, boy, b
 - **Read Kikuyu, Kamba or other languages the speech AI doesn't know.** It knows 99 languages, but Kikuyu and Kamba aren't among them. It may mistake them for Swahili or leave them out.
 - **Read other languages as well as English and Korean.** It makes many more mistakes in most other languages. In a small Swahili test, only about 20% of words were exactly right.
 - **Use Kenyan Sign Language letters.** Latin letters are shown with ASL drawings. Kenyan Sign Language's alphabet [comes mainly from the ASL alphabet](https://en.wikipedia.org/wiki/Kenyan_Sign_Language), but a Kenyan signer hasn't checked whether any letters differ.
-- **Fingerspell other writing systems,** such as Arabic, Cyrillic, Chinese or Japanese. Speech in these languages appears in the transcript, but can't be shown in sign.
+- **Fingerspell other writing systems,** such as Arabic, Cyrillic, Chinese or Japanese. Speech and on-screen text in these languages appear in the transcript, but can't be shown in sign. If you select one of these lines, the panel says which language it's in. If a text mixes them with Latin or Korean letters, the panel says that some words are left out.
+- **Tell the language of short posts, or of every language.** Posts shorter than about 40 to 75 characters are treated as English, because the detector often gets short text wrong. So a short Swahili post can still get an English sign clip, such as for *no*. The detector doesn't know Kikuyu, Kamba, Assamese, Oriya, Sanskrit, Uyghur or Oromo. Kikuyu and Kamba text with *ĩ* or *ũ* is fingerspelled without naming a language, but Kamba text without these letters is often called Swahili.
 - **Describe what's happening in a video.** It reads words on screen, but doesn't describe people, actions or objects.
 - **Work in phone apps.**
 
@@ -80,6 +82,8 @@ airplane, any, apple, aunt, bad, because, bee, better, bird, black, blue, boy, b
 4. Press **Esc** while you're using the panel, or select **×**, to close it.
 
 If a text has more than 120 words, only the first 120 are shown. If your device is set to reduce motion, signs don't play until you select **Play**.
+
+If a long post is in a language other than English or Korean, the panel names the language above the letters. Its words are fingerspelled, without English sign clips or dictionary links.
 
 ### Videos
 
@@ -143,6 +147,23 @@ We tested it with 10 Korean and 10 English sentences from [FLEURS](https://huggi
 - **It can make up words.** In early tests, the speech AI made up sentences during silence, such as "MBC 뉴스 김성현입니다". Safeguards make this less likely, but can't prevent it. They also hide some common phrases that people may really say, such as "구독과 좋아요".
 - **It can be late or miss things.** Speech often takes 10 to 15 seconds to appear. Some is skipped if the computer can't keep up. It can also miss very quiet speech, especially after something loud.
 - **It can misread on-screen text,** especially if it's small, decorative, moving or partly covered.
+
+## How well does it find the language of text?
+
+We tested Sign Feed's language rules with Chrome 158's built-in detector on [FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200) (CC BY-SA 4.0). It has the same 1,012 sentences in 90 of XLM-RoBERTa's languages, and in Kikuyu and Kamba. Breton, Western Frisian and Latin aren't in it. We also cut the sentences short, to look like short posts.
+
+| Text length | English treated as English | Other Latin-letter languages not treated as English | Language named correctly |
+| --- | --- | --- | --- |
+| 20 to 40 characters | 100% | 3% | 0% |
+| 50 characters | 100% | 26% | 23% |
+| 75 characters | 99.9% | 96% | 88% |
+| Full sentences | 100% | 98% | 90% |
+
+**Other writing systems,** such as Arabic, Cyrillic or Thai, can't be mistaken for English. The detector named their language correctly for 90% of full sentences, and wrongly for 9%. Most wrong answers were in Assamese, Oriya, Sanskrit and Uyghur, which it doesn't know.
+
+**Kikuyu and Kamba:** 98% of Kikuyu sentences were fingerspelled without English clips and without naming a wrong language. For Kamba, 35% were, 46% were called Swahili, and 15% were treated as English.
+
+**This only tests the language choice.** Real posts have names, emoji, hashtags and mixed languages, which can make it harder.
 
 ## Supported sites
 
@@ -234,7 +255,7 @@ A clip for `사랑` also plays for `사랑을`. Sign Feed looks for the exact wo
 
 ## For developers
 
-There's nothing to install or build. To run the 47 code tests, use Node.js 22 or later:
+There's nothing to install or build. To run the 53 code tests, use Node.js 22 or later:
 
 ```
 npm test
@@ -242,7 +263,7 @@ npm test
 
 We also tested the final 0.6.1 store files in Chrome, mostly on sample pages. **All of these checks passed:** setup (16), AI (20), permission (19), general (28), video (32), video page addresses (11) and window resizing (8). All 98 words with clips also played correctly. Version 0.6.2 changed the copyright notice and added the **Check for updates** button. The button passed its own 16 checks, using pretend Chrome Web Store answers. We reran the setup (16), AI (20), permission (19), general (28), video (32), video page address (11) and window resizing (8) checks on its store files, and all of them passed.
 
-For 0.7.0, we ran the setup (16), AI (20), Swahili (10), permission (19), general (28), video (32), video page address (11), window resizing (8) and update button (16) checks on its store files, and all of them passed. All 98 words with clips played correctly. We also checked every screen in English, Korean and Swahili, in light and dark mode. These browser tests aren't included in this project.
+For 0.7.0, we ran the setup (16), AI (20), Swahili (10), permission (19), general (28), video (32), video page address (11), window resizing (8) and update button (16) checks on its store files, and all of them passed. All 98 words with clips played correctly. We also checked every screen in English, Korean and Swahili, in light and dark mode. Later, on the development files, we checked how the language of text is found: 9 checks on sample X posts with each menu language, and 4 checks that text Sign Feed can't spell names its language. All of them passed. These browser tests aren't included in this project.
 
 ### How video reading works
 
@@ -268,6 +289,7 @@ Every model uses a fixed version, set in `worker.js`. All except Whisper are als
 | `src/video.js` | Finds the main video and opens its panel |
 | `src/reader.js`, `src/live.js` | Capture sound and pictures, and show the transcript |
 | `src/language.js`, `src/letters.js` | Split words into letters, and choose the pictures and clips |
+| `src/text-language.js` | Finds the language of written text with the browser's detector, among XLM-RoBERTa's languages |
 | `src/sites.js` | Says where to find text on each site. **Update this if buttons stop appearing.** |
 | `src/i18n.js` | Korean, English and Swahili menu text |
 | `src/speech-languages.js` | The 99 languages the speech AI can read |
