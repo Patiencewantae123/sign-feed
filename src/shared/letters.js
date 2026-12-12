@@ -35,7 +35,7 @@
     asl[letter] = {
       image: `signs/asl/${letter}.svg`,
       status: 'unreviewed',
-      credit: 'aslCredit',
+      // Public domain: no credit is shown under the drawing. CREDITS.md names the source.
       source: `https://commons.wikimedia.org/wiki/File:Sign_language_${letter.toUpperCase()}.svg`,
     };
   }

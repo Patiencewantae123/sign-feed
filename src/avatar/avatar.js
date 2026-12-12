@@ -8,7 +8,7 @@
 import * as THREE from './lib/three/three.module.js';
 import { GLTFLoader } from './lib/three/GLTFLoader.js';
 import { createRecognizer, frameFeatures } from './recognize.js';
-import { createRig, findTargets, matchFaceShapes, restTargets } from './retarget.js';
+import { createRig, facesCamera, findTargets, matchFaceShapes, restTargets, steadyHands } from './retarget.js';
 import { createTracker } from './track.js';
 
 const GLB = new URL('./glb/', import.meta.url);
@@ -28,6 +28,7 @@ let face = null;
 let seenAt = 0;
 let blinkAt = performance.now() + 3000;
 let lastMoment = null; // { features, time }: the last moment given to the recognizer
+let heldHands = {}; // the last good pose of each hand (see steadyHands)
 
 // Tell the panel how loading is going.
 function report(message) {
@@ -166,15 +167,19 @@ function handleFrame({ image, time }) {
   } finally {
     image.close?.();
   }
-  if (result.seen) {
+  // Only a person facing the camera is copied, as a signer faces it. Someone seen
+  // from behind, such as a dancer, would twist the avatar's arms. A close-up of
+  // hands, with no body in the picture, is copied too.
+  const seen = result.seen && (result.posePicture ? facesCamera(result.posePicture) : true);
+  if (seen) {
     seenAt = performance.now();
-    targets = { ...restTargets(), ...findTargets(result.pose, result.hands) };
+    targets = { ...restTargets(), ...steadyHands(findTargets(result.pose, result.hands), heldHands, seenAt) };
     face = result.face;
   }
-  const sign = read(result.seen ? frameFeatures(result.pose, result.hands) : frameFeatures(null, {}), time);
+  const sign = read(seen ? frameFeatures(result.pose, result.hands) : frameFeatures(null, {}), time);
 
   // The panel waits for this before sending the next picture.
-  report({ type: 'done', seen: result.seen, sign });
+  report({ type: 'done', seen, sign });
 }
 
 function listen() {
@@ -188,6 +193,7 @@ function listen() {
       else if (data?.type === 'reset') {
         recognizer?.reset();
         lastMoment = null;
+        heldHands = {};
         seenAt = 0;
       }
     };

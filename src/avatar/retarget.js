@@ -34,6 +34,17 @@ function direction(from, to) {
   return d.lengthSq() > 1e-12 ? d.normalize() : null;
 }
 
+// Signers keep their arms in front of them. The tracker's depth is the least
+// sure part, so an arm it places far behind the body is brought forward.
+const BEHIND = -0.25;
+function inFront(arm) {
+  if (!arm || arm.z >= BEHIND) return arm;
+  const flat = Math.hypot(arm.x, arm.y);
+  if (flat < 1e-6) return arm.set(0, -1, 0); // straight back: hang down instead
+  const scale = Math.sqrt(1 - BEHIND * BEHIND) / flat;
+  return arm.set(arm.x * scale, arm.y * scale, BEHIND);
+}
+
 // A rotation whose x axis is `main`, and whose y axis is as close to `second`
 // as it can be while staying at right angles to it.
 function basis(main, second) {
@@ -60,11 +71,11 @@ export function findTargets(pose, hands = {}) {
       const elbow = `${side}Elbow`;
       const wrist = `${side}Wrist`;
       if (visible(pose, shoulder, elbow)) {
-        const main = direction(p[POSE[shoulder]], p[POSE[elbow]]);
+        const main = inFront(direction(p[POSE[shoulder]], p[POSE[elbow]]));
         if (main) targets[`Bip01_${bone}_UpperArm`] = { main };
       }
       if (visible(pose, elbow, wrist)) {
-        const main = direction(p[POSE[elbow]], p[POSE[wrist]]);
+        const main = inFront(direction(p[POSE[elbow]], p[POSE[wrist]]));
         if (main) targets[`Bip01_${bone}_Forearm`] = { main };
       }
     }
@@ -90,7 +101,13 @@ export function findTargets(pose, hands = {}) {
     const h = hand.map(toWorld);
     const along = direction(h[HAND.wrist], h[HAND.middle[0]]);
     const across = direction(h[HAND.pinky[0]], h[HAND.index[0]]);
-    if (along && across) targets[`Bip01_${bone}_Hand`] = { main: along, second: across };
+    if (along && across) {
+      targets[`Bip01_${bone}_Hand`] = { main: along, second: across };
+      // The forearm turns with the palm, as a real one does. Otherwise all the
+      // turn happens at the wrist, and the hand looks twisted round.
+      const forearm = targets[`Bip01_${bone}_Forearm`];
+      if (forearm) forearm.second = across;
+    }
     FINGERS.forEach((finger, n) => {
       const points = HAND[finger];
       const names = [`Bip01_${bone}_Finger${n}`, `Bip01_${bone}_Finger${n}1`, `Bip01_${bone}_Finger${n}2`];
@@ -99,6 +116,43 @@ export function findTargets(pose, hands = {}) {
         if (main) targets[name] = { main };
       });
     });
+  }
+  return targets;
+}
+
+// Whether the person in the picture faces the camera, as a signer does. Seen
+// from behind, their left shoulder is on the left of the picture, and the
+// tracker mixes up their arms. posePicture: 33 picture points or null.
+export function facesCamera(posePicture) {
+  if (!posePicture) return false;
+  const left = posePicture[POSE.leftShoulder];
+  const right = posePicture[POSE.rightShoulder];
+  const nose = posePicture[POSE.nose];
+  const seen = (point) => (point?.visibility ?? 1) >= MIN_VISIBLE;
+  return seen(left) && seen(right) && seen(nose) && left.x - right.x > 0.02;
+}
+
+// Steadies the hands between pictures. The hand tracker sometimes loses a hand
+// for a moment, or sees its palm facing the other way for one picture. Then the
+// hand keeps its last good pose for up to holdMs, instead of snapping back to
+// rest or spinning round. targets: from findTargets(), changed in place. held:
+// { L, R }, kept between calls. now: in milliseconds.
+export function steadyHands(targets, held, now, holdMs = 400) {
+  for (const bone of ['L', 'R']) {
+    const hand = targets[`Bip01_${bone}_Hand`];
+    const last = held[bone];
+    const recent = last && now - last.at <= holdMs;
+    const flipped = hand && recent && hand.second.dot(last.targets[`Bip01_${bone}_Hand`].second) < -0.5;
+    if (hand && !flipped) {
+      const own = Object.entries(targets).filter(([name]) => name.startsWith(`Bip01_${bone}_Hand`) || name.startsWith(`Bip01_${bone}_Finger`));
+      held[bone] = { at: now, targets: Object.fromEntries(own) };
+    } else if (recent) {
+      Object.assign(targets, last.targets);
+      const forearm = targets[`Bip01_${bone}_Forearm`];
+      if (forearm) forearm.second = last.targets[`Bip01_${bone}_Hand`].second;
+    } else {
+      delete held[bone];
+    }
   }
   return targets;
 }
@@ -165,6 +219,7 @@ export function createRig(root) {
   for (const bone of ['L', 'R']) {
     along(`Bip01_${bone}_UpperArm`, `Bip01_${bone}_UpperArm`, `Bip01_${bone}_Forearm`);
     along(`Bip01_${bone}_Forearm`, `Bip01_${bone}_Forearm`, `Bip01_${bone}_Hand`);
+    rest[`Bip01_${bone}_Forearm`].second = direction(position(`Bip01_${bone}_Finger4`), position(`Bip01_${bone}_Finger1`));
     rest[`Bip01_${bone}_Hand`] = {
       main: direction(position(`Bip01_${bone}_Hand`), position(`Bip01_${bone}_Finger2`)),
       second: direction(position(`Bip01_${bone}_Finger4`), position(`Bip01_${bone}_Finger1`)),
@@ -189,7 +244,11 @@ export function createRig(root) {
   const order = [];
   root.traverse((node) => { if (node.isBone && rest[node.name]) order.push(node.name); });
 
+  // Each parent's rest rotation, turned back: for the turn it has made since.
+  const parentRest = new Map(order.map((name) => [name, bones.get(name).parent.getWorldQuaternion(new Quaternion()).invert()]));
+
   const parentWorld = new Quaternion();
+  const parentTurn = new Quaternion();
   const wanted = new Quaternion();
   const swing = new Quaternion();
 
@@ -200,7 +259,12 @@ export function createRig(root) {
       const b = basis(target.main, target.second);
       if (a && b) return swing.copy(b).multiply(a.invert()).multiply(restWorld.get(name));
     }
-    return swing.setFromUnitVectors(from.main, target.main).multiply(restWorld.get(name));
+    // Only a direction is known, so the bone keeps the turn its parent has made
+    // since the rest pose, and is then swung the shortest way to point right.
+    // Without this, fingers ignore which way the hand faces and bend sideways.
+    const carried = parentTurn.copy(parentWorld).multiply(parentRest.get(name));
+    const pointing = from.main.clone().applyQuaternion(carried);
+    return swing.setFromUnitVectors(pointing, target.main).multiply(carried).multiply(restWorld.get(name));
   }
 
   function pose(targets, amount = 1) {
@@ -211,8 +275,7 @@ export function createRig(root) {
         bone.quaternion.slerp(restLocal.get(name), amount * 0.5);
       } else {
         bone.parent.getWorldQuaternion(parentWorld);
-        wanted.copy(worldRotation(name, target));
-        wanted.premultiply(parentWorld.invert());
+        wanted.copy(worldRotation(name, target));        wanted.premultiply(parentWorld.invert());
         // Some bones only follow part of the way, so the body doesn't twist too far.
         if (target.weight !== undefined) wanted.copy(restLocal.get(name)).slerp(wanted, target.weight);
         bone.quaternion.slerp(wanted, amount);

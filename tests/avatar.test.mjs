@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { Bone, Group, Vector3 } from '../src/avatar/lib/three/three.module.js';
-import { assignHands, createRig, findTargets, matchFaceShapes, restTargets, toWorld, POSE } from '../src/avatar/retarget.js';
+import { Bone, Group, Quaternion, Vector3 } from '../src/avatar/lib/three/three.module.js';
+import { assignHands, createRig, facesCamera, findTargets, steadyHands, matchFaceShapes, restTargets, toWorld, POSE } from '../src/avatar/retarget.js';
 import { FEATURES, createRecognizer, frameFeatures, matchEnd, mirror, signThresholds } from '../src/avatar/recognize.js';
 
 const root = new URL('../', import.meta.url);
@@ -95,6 +95,65 @@ test('fingers bend with the signer’s fingers', () => {
   rig.pose(findTargets(null, { left: hand }), 1);
   close(rig.pointing('Bip01_L_Finger1'), new Vector3(0, 1, 0), 'index base');
   close(rig.pointing('Bip01_L_Finger11'), new Vector3(0, 0, 1), 'index middle');
+});
+
+test('the forearm turns with the palm, so the wrist isn’t twisted', () => {
+  const rig = createRig(skeleton());
+  const pose = Array.from({ length: 33 }, () => ({ x: 0, y: 0, z: 0, visibility: 1 }));
+  pose[POSE.leftShoulder] = { x: 0.2, y: -0.5, z: 0, visibility: 1 };
+  pose[POSE.leftElbow] = { x: 0.2, y: -0.2, z: 0, visibility: 1 };
+  pose[POSE.leftWrist] = { x: 0.2, y: -0.45, z: -0.2, visibility: 1 };
+  pose[POSE.rightShoulder] = { x: -0.2, y: -0.5, z: 0, visibility: 1 };
+  // A hand pointing up, with the index side toward the camera.
+  const hand = Array.from({ length: 21 }, () => ({ x: 0, y: -0.05, z: 0 }));
+  hand[0] = { x: 0, y: 0, z: 0 };
+  hand[5] = { x: 0, y: -0.08, z: -0.03 };
+  hand[9] = { x: 0, y: -0.08, z: 0 };
+  hand[17] = { x: 0, y: -0.07, z: 0.03 };
+  rig.pose(findTargets(pose, { left: hand }), 1);
+  // The forearm's little-finger-to-index direction turns toward the camera, as
+  // the hand's does, instead of staying sideways as in the rest pose.
+  const forearm = rig.bones.get('Bip01_L_Forearm').getWorldQuaternion(new Quaternion());
+  const rest = createRig(skeleton()).bones.get('Bip01_L_Forearm').getWorldQuaternion(new Quaternion());
+  const across = rig.rest.Bip01_L_Forearm.second.clone().applyQuaternion(forearm.multiply(rest.invert()));
+  assert.ok(across.z > 0.6 && Math.abs(across.x) < 0.2, `forearm roll: ${across.toArray()}`);
+});
+
+test('arms the tracker places far behind the body are brought in front', () => {
+  const pose = Array.from({ length: 33 }, () => ({ x: 0, y: 0, z: 0, visibility: 1 }));
+  pose[POSE.leftShoulder] = { x: 0.2, y: -0.5, z: 0, visibility: 1 };
+  pose[POSE.leftElbow] = { x: 0.25, y: -0.3, z: 0.3, visibility: 1 }; // MediaPipe’s z is away from the camera
+  pose[POSE.leftWrist] = { x: 0.25, y: -0.3, z: 0.6, visibility: 1 };
+  const targets = findTargets(pose, {});
+  assert.ok(targets.Bip01_L_UpperArm.main.z >= -0.25 - 1e-9);
+  assert.ok(targets.Bip01_L_Forearm.main.z >= -0.25 - 1e-9);
+});
+
+test('only a person facing the camera is copied', () => {
+  const picture = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 1 }));
+  picture[POSE.leftShoulder] = { x: 0.6, y: 0.4, visibility: 1 };
+  picture[POSE.rightShoulder] = { x: 0.4, y: 0.4, visibility: 1 };
+  assert.equal(facesCamera(picture), true);
+  // Seen from behind, the left shoulder is on the left of the picture.
+  [picture[POSE.leftShoulder], picture[POSE.rightShoulder]] = [picture[POSE.rightShoulder], picture[POSE.leftShoulder]];
+  assert.equal(facesCamera(picture), false);
+  assert.equal(facesCamera(null), false);
+});
+
+test('a hand lost or flipped for a moment keeps its last pose', () => {
+  const hand = (sx) => ({ Bip01_L_Hand: { main: new Vector3(0, 1, 0), second: new Vector3(sx, 0, 0) }, Bip01_L_Finger1: { main: new Vector3(0, 1, 0) } });
+  const held = {};
+  steadyHands(hand(1), held, 0);
+  // Lost: the last pose is kept, with the forearm turned to match.
+  const lost = steadyHands({ Bip01_L_Forearm: { main: new Vector3(0, -1, 0) } }, held, 200);
+  assert.equal(lost.Bip01_L_Hand.second.x, 1);
+  assert.equal(lost.Bip01_L_Forearm.second.x, 1);
+  // Flipped for one picture: ignored.
+  assert.equal(steadyHands(hand(-1), held, 300).Bip01_L_Hand.second.x, 1);
+  // Still flipped after the hold: it’s real, so it’s followed.
+  assert.equal(steadyHands(hand(-1), held, 900).Bip01_L_Hand.second.x, -1);
+  // Gone for longer: nothing is kept.
+  assert.ok(!steadyHands({}, held, 2000).Bip01_L_Hand);
 });
 
 test('hands are matched to the nearest wrist, not MediaPipe’s mirrored labels', () => {

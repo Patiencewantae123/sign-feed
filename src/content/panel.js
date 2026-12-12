@@ -442,7 +442,7 @@
         );
         drawWord(word, step.position);
         detail.textContent = step.from ? `${label} · ${t('partOf', { letter: step.from })}` : label;
-        status.hidden = info.status === 'reviewed';
+        status.hidden = info.status !== 'withheld'; // only say when a letter has no picture
         if (!status.hidden) statusText.textContent = t(info.status);
         badge.textContent = glyph;
         showCredit(info);
