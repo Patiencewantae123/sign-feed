@@ -12,11 +12,15 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 
 > **Sign Feed isn't a translator.** It goes word by word and doesn't use Korean Sign Language (KSL) or American Sign Language (ASL) grammar. Fluent signers haven't checked the letters or clips yet, and the AI makes mistakes. Please don't rely on it for anything important.
 
-| Korean post | English post | Video speech and on-screen text |
-| --- | --- | --- |
-| ![A Korean post shown as a KSL fingerspelling photo, with the current syllable highlighted](docs/screenshots/korean-post.png) | ![An English post shown as an ASL fingerspelling drawing, with the letter M highlighted](docs/screenshots/english-post.png) | ![A video beside the Sign Feed panel, with a live transcript and a KSL fingerspelling photo](docs/screenshots/video-transcript.png) |
+| The avatar reading signing | Video speech and on-screen text |
+| --- | --- |
+| ![A video of someone signing beside the Sign Feed panel, where a 3D avatar copies the signer and the sign "please" has been read](docs/screenshots/signing-avatar.png) | ![A video beside the Sign Feed panel, with the screen text and speech read out and an ASL sign clip for "hello"](docs/screenshots/video-transcript.png) |
 
-*These screenshots show the real extension on sample pages. KSL photos: Kwamikagami, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [CREDITS.md](CREDITS.md).*
+| Korean post | English post |
+| --- | --- |
+| ![A Korean post shown as a KSL fingerspelling photo, with the current syllable highlighted](docs/screenshots/korean-post.png) | ![An English post shown as an ASL fingerspelling drawing, with the letter M highlighted](docs/screenshots/english-post.png) |
+
+*These screenshots show the real extension on sample pages. Signing videos and ASL clips: PopSign. KSL photos: Kwamikagami, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [CREDITS.md](CREDITS.md).*
 
 ## What it can do now
 

@@ -36,7 +36,7 @@ The Commons photos for ㅡ, ㅔ and ㅖ are left out because they were [reported
 
 PopSign says the signers agreed to identifiable videos of them being used in public online databases. It also says its data isn't meant for sign-to-English translation or for recognising full signed sentences. This extension uses the clips to show single words. It also tracked the clips to make `signs/sign-patterns.json`, the movement of each sign, so the avatar can recognise single, separate signs, which is what PopSign was made for. It doesn't translate or recognise sentences. The patterns are numbers describing hand positions and shapes, not pictures of the signers. They're shared under the same licence as the clips.
 
-Some PopSign clips are played in the screenshot `docs/screenshots/signing-avatar.png`. The same credit and licence apply there.
+Some PopSign clips are played in the screenshots `docs/screenshots/signing-avatar.png` and `docs/screenshots/video-transcript.png`. The same credit and licence apply there.
 
 [ASL-LEX 2.0](https://osf.io/zpha4/) (CC BY 4.0) helped us choose the clips. None of its data is included.
 

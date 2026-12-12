@@ -133,7 +133,7 @@ export function matchEnd(pattern, recent, slack = 4) {
 // patterns: { [word]: frames[] }, at `rate` moments a second.
 // accept: how close a match must be, as a share of the distance from each sign
 // to the most similar other sign.
-export function createRecognizer(patterns, { rate = 10, accept = 0.7, margin = 0.85 } = {}) {
+export function createRecognizer(patterns, { rate = 10, accept = 0.55, margin = 0.85 } = {}) {
   const words = Object.keys(patterns);
   const longest = Math.max(1, ...words.map((w) => patterns[w].length));
   const keep = Math.ceil(longest * 2.5);
@@ -186,7 +186,7 @@ export function createRecognizer(patterns, { rate = 10, accept = 0.7, margin = 0
 // How close a match to each sign has to be: a share of the distance from it to
 // the most similar other sign. A sign that looks like many others needs a
 // closer match, so common movements don't get read as it all the time.
-export function signThresholds(patterns, share = 0.7) {
+export function signThresholds(patterns, share = 0.55) {
   const words = Object.keys(patterns).filter((word) => patterns[word].length > 0);
   const result = {};
   for (const word of words) {

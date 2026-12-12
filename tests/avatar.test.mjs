@@ -150,7 +150,7 @@ test('a sign is found at the end of recent movement, even when signed slower', (
 
 test('the recognizer reads a sign once, and ignores stillness', () => {
   const recognizer = createRecognizer(patterns, { rate: 10 });
-  assert.deepEqual(recognizer.thresholds, signThresholds(patterns, 0.7));
+  assert.deepEqual(recognizer.thresholds, signThresholds(patterns, 0.55));
   assert.ok(Object.values(recognizer.thresholds).every((n) => n > 0));
   const read = [];
   let now = 0;

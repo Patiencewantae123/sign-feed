@@ -27,7 +27,7 @@ listing = out / 'store listing'
 if listing.exists():
     shutil.rmtree(listing)
 (listing / 'screenshots').mkdir(parents=True)
-for name in ['signing-avatar.png', 'english-post.png', 'korean-post.png']:
+for name in ['signing-avatar.png', 'english-post.png', 'korean-post.png', 'video-transcript.png']:
     if (ROOT / 'docs' / 'screenshots' / name).exists():
         shutil.copy(ROOT / 'docs' / 'screenshots' / name, listing / 'screenshots' / name)
 if (ROOT / 'docs' / 'screenshots' / 'promo-tile.png').exists():

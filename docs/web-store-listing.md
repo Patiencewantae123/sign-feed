@@ -48,6 +48,7 @@ Credits: ASL clips from PopSign ASL v1.0 (Georgia Tech and DPAN), CC BY 4.0. KSL
 1. `signing-avatar.png`: the avatar copying someone signing in a video
 2. `english-post.png`: an English post in ASL fingerspelling
 3. `korean-post.png`: a Korean post in KSL fingerspelling
+4. `video-transcript.png`: a video's speech and on-screen text read and shown in sign
 
 **Small promotional tile (440 × 280):** `promo-tile.png`
 
