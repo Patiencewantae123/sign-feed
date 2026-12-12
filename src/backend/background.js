@@ -1,16 +1,19 @@
-importScripts('/src/settings.js');
+importScripts('/src/shared/settings.js');
+
+// Listeners must be added each time the service worker starts.
+SignFeed.mirrorAgreement();
 
 // Ask for permission after it's installed, or after an update that needs new
 // permission.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (!['install', 'update'].includes(reason) || (await SignFeed.hasConsent())) return;
-  chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html') });
+  chrome.tabs.create({ url: chrome.runtime.getURL('src/pages/welcome.html') });
 });
 
 // Opens and closes the hidden page that runs the AI models. Video sound and
 // pictures don't pass through here: they go straight to that page.
 
-const PAGE = 'src/ai/offscreen.html';
+const PAGE = 'src/backend/offscreen.html';
 let opening = null;
 
 async function open() {

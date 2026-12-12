@@ -3,8 +3,8 @@
 
 import { Tensor, env, pipeline } from './lib/transformers.min.js';
 import * as ort from './lib/ort.webgpu.min.mjs';
-import { createScreenReader } from './screen-text.js';
-import { FRAME, SAMPLE_RATE, chooseLanguage, cleanTranscript, createDetectorInput, createSegmenter } from './speech.js';
+import { createScreenReader } from './models/screen-text.js';
+import { FRAME, SAMPLE_RATE, chooseLanguage, cleanTranscript, createDetectorInput, createSegmenter } from './models/speech.js';
 
 // All engine code comes with the extension. Only model files are downloaded.
 const LIB = new URL('./lib/', import.meta.url).href;
@@ -121,7 +121,7 @@ async function loadSession(name) {
 async function loadScreen() {
   if (readScreen) return;
   setStatus({ screen: 'loading' });
-  const characters = await (await fetch(new URL('./characters.json', import.meta.url))).json();
+  const characters = await (await fetch(new URL('./models/characters.json', import.meta.url))).json();
   const [det, rec] = await smallModels(async () => [await loadSession('det'), await loadSession('rec')]);
   readScreen = createScreenReader({ ort, det, rec, characters });
   setStatus({ screen: 'ready' });

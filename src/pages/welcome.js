@@ -22,7 +22,7 @@
     const letters = SF.spell(word).map(({ letter }) => ({ letter, ...SF.letterImage(word.lang, letter) }));
     document.getElementById('spell').replaceChildren(...letters.map(({ letter, image }) => {
       const glyph = letter.toUpperCase();
-      const picture = Object.assign(new Image(), { src: `../${image}`, alt: `${t(word.lang)}: ${glyph}` });
+      const picture = Object.assign(new Image(), { src: `../../${image}`, alt: `${t(word.lang)}: ${glyph}` });
       const label = Object.assign(document.createElement('span'), { textContent: glyph });
       label.setAttribute('aria-hidden', 'true');
       const item = document.createElement('li');

@@ -75,7 +75,7 @@
     const on = readVideo.checked;
     if (on && !(await showReading()).agreed) {
       // It asks for permission there.
-      chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html') });
+      chrome.tabs.create({ url: chrome.runtime.getURL('src/pages/welcome.html') });
       close();
       return;
     }
@@ -91,7 +91,7 @@
   }
 
   document.getElementById('review').addEventListener('click', () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL('src/welcome.html') });
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/pages/welcome.html') });
     close();
   });
   document.getElementById('withdraw').addEventListener('click', async () => {

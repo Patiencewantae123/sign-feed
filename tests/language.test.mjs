@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../src/language.js';
+import '../src/shared/language.js';
 
 const SF = globalThis.SignFeed;
 const letters = (text) => SF.tokenize(text).map((word) => SF.spell(word).map((l) => l.letter).join(''));

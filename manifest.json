@@ -6,12 +6,12 @@
   "default_locale": "en",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "offscreen", "unlimitedStorage"],
-  "background": { "service_worker": "src/ai/background.js" },
+  "background": { "service_worker": "src/backend/background.js" },
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_title": "__MSG_extName__", "default_popup": "src/popup.html" },
+  "action": { "default_title": "__MSG_extName__", "default_popup": "src/pages/popup.html" },
   "content_scripts": [
     {
       "matches": [
@@ -23,19 +23,19 @@
         "https://*.tiktok.com/*"
       ],
       "js": [
-        "src/language.js",
-        "src/letters.js",
-        "src/i18n.js",
-        "src/settings.js",
-        "src/sites.js",
-        "src/icons.js",
-        "src/text-language.js",
-        "src/panel.js",
-        "src/reader.js",
-        "src/speech-languages.js",
-        "src/live.js",
-        "src/video.js",
-        "src/content.js"
+        "src/shared/language.js",
+        "src/shared/letters.js",
+        "src/shared/i18n.js",
+        "src/shared/settings.js",
+        "src/content/sites.js",
+        "src/content/icons.js",
+        "src/content/text-language.js",
+        "src/content/panel.js",
+        "src/content/reader.js",
+        "src/content/speech-languages.js",
+        "src/content/live.js",
+        "src/content/video.js",
+        "src/content/content.js"
       ],
       "run_at": "document_idle"
     }

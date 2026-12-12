@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAME, chooseLanguage, cleanTranscript, createDetectorInput, createSegmenter } from '../src/ai/speech.js';
-import { decodeText, findBoxes, readingOrder } from '../src/ai/screen-text.js';
+import { FRAME, chooseLanguage, cleanTranscript, createDetectorInput, createSegmenter } from '../src/backend/models/speech.js';
+import { decodeText, findBoxes, readingOrder } from '../src/backend/models/screen-text.js';
 
 function feed(scores) {
   const push = createSegmenter();

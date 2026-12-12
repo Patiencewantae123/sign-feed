@@ -307,7 +307,7 @@ Every model uses a fixed version, set in `worker.js`. All except Whisper are als
 
 ## Credits and copyright
 
-© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VINCENT MWANIA NGUNDI. All rights reserved, except for third-party content.
+© 2026 Chosun University · ICLAB NLP PROJECT · PWG GICHUHI PATIENCE · VINCENT MWANIA NGUNDI · MESHACK CHEBOI. All rights reserved, except for third-party content.
 
 The letter pictures, sign clips and AI tools belong to other people and keep their own licences. See [CREDITS.md](CREDITS.md) for details.
 

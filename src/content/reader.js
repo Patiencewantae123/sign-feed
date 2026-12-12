@@ -1,5 +1,5 @@
 // Takes sound and pictures from a playing video and sends them to the AI models
-// in the extension's hidden page. See src/ai/.
+// in the extension's hidden page. See src/backend/.
 (() => {
   const SF = (globalThis.SignFeed ??= {});
 

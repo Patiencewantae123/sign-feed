@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import '../src/language.js';
-import '../src/letters.js';
-import '../src/i18n.js';
-import '../src/settings.js';
-import '../src/sites.js';
-import '../src/icons.js';
-import '../src/reader.js';
-import '../src/speech-languages.js';
-import '../src/live.js';
-import '../src/video.js';
-import '../src/text-language.js';
+import '../src/shared/language.js';
+import '../src/shared/letters.js';
+import '../src/shared/i18n.js';
+import '../src/shared/settings.js';
+import '../src/content/sites.js';
+import '../src/content/icons.js';
+import '../src/content/reader.js';
+import '../src/content/speech-languages.js';
+import '../src/content/live.js';
+import '../src/content/video.js';
+import '../src/content/text-language.js';
 
 const SF = globalThis.SignFeed;
 const root = new URL('../', import.meta.url);
@@ -25,9 +25,9 @@ test('every file the manifest lists exists', () => {
     ...Object.values(manifest.icons),
     manifest.action.default_popup,
     manifest.background.service_worker,
-    'src/ai/offscreen.html',
-    'src/ai/lib/LICENSE-onnxruntime.txt',
-    'src/ai/lib/LICENSE-transformers.js.txt',
+    'src/backend/offscreen.html',
+    'src/backend/lib/LICENSE-onnxruntime.txt',
+    'src/backend/lib/LICENSE-transformers.js.txt',
   ];
   assert.deepEqual(files.filter((file) => !exists(file)), []);
   assert.deepEqual(manifest.permissions, ['storage', 'offscreen', 'unlimitedStorage']);
@@ -36,18 +36,18 @@ test('every file the manifest lists exists', () => {
 });
 
 test('the AI library has no default website to load code from', () => {
-  const lib = readdirSync(new URL('src/ai/lib/', root)).filter((name) => /\.m?js$/.test(name));
+  const lib = readdirSync(new URL('src/backend/lib/', root)).filter((name) => /\.m?js$/.test(name));
   assert.ok(lib.length >= 3);
   for (const name of lib) {
-    const code = readFileSync(new URL(`src/ai/lib/${name}`, root), 'utf8');
+    const code = readFileSync(new URL(`src/backend/lib/${name}`, root), 'utf8');
     assert.doesNotMatch(code, /jsdelivr|unpkg\.com|esm\.sh|cdnjs/, name);
   }
-  const changed = readFileSync(new URL('src/ai/lib/transformers.min.js', root), 'utf8');
+  const changed = readFileSync(new URL('src/backend/lib/transformers.min.js', root), 'utf8');
   assert.ok(changed.startsWith('/*! Transformers.js') && changed.includes('CHANGED for Sign Feed'));
 });
 
 test('nothing on a page is read before the user agrees', async () => {
-  const code = readFileSync(new URL('src/content.js', root), 'utf8');
+  const code = readFileSync(new URL('src/content/content.js', root), 'utf8');
   const asks = code.indexOf('await SF.waitForConsent()');
   for (const use of ['querySelectorAll(selector)', 'SF.watchVideos(', 'getSelection()', 'new MutationObserver(']) {
     assert.ok(asks > 0 && code.indexOf(use) > asks, use);
@@ -80,7 +80,7 @@ test('nothing on a page is read before the user agrees', async () => {
 });
 
 test('all text on the welcome page and popup exists in both languages', () => {
-  for (const page of ['src/welcome.html', 'src/popup.html']) {
+  for (const page of ['src/pages/welcome.html', 'src/pages/popup.html']) {
     const keys = [...readFileSync(new URL(page, root), 'utf8').matchAll(/data-text="(\w+)"/g)].map((m) => m[1]);
     assert.ok(keys.length > 5);
     for (const key of keys) {
@@ -248,12 +248,12 @@ test('the sign follows speech, and screen text only when nothing is said', () =>
 test('the copyright notice is on every screen, and leaves out third-party content', () => {
   for (const { copyright, owner } of Object.values(SF.STRINGS)) {
     assert.match(owner, /Chosun University.* · ICLAB NLP PROJECT$/);
-    for (const part of ['© 2026', 'Chosun University', 'ICLAB NLP PROJECT', 'PWG GICHUHI PATIENCE', 'VINCENT MWANIA NGUNDI', 'All rights reserved']) assert.ok(copyright.includes(part), part);
+    for (const part of ['© 2026', 'Chosun University', 'ICLAB NLP PROJECT', 'PWG GICHUHI PATIENCE', 'VINCENT MWANIA NGUNDI', 'MESHACK CHEBOI', 'All rights reserved']) assert.ok(copyright.includes(part), part);
   }
   assert.match(SF.STRINGS.en.copyright, /Chosun University.*except for third-party content/);
   assert.match(SF.STRINGS.ko.copyright, /조선대학교.*제3자 콘텐츠 제외/);
-  assert.match(readFileSync(new URL('src/panel.js', root), 'utf8'), /t\('copyright'\)/);
-  for (const page of ['src/popup.html', 'src/welcome.html']) {
+  assert.match(readFileSync(new URL('src/content/panel.js', root), 'utf8'), /t\('copyright'\)/);
+  for (const page of ['src/pages/popup.html', 'src/pages/welcome.html']) {
     const html = readFileSync(new URL(page, root), 'utf8');
     for (const key of ['owner', 'copyright']) assert.ok(html.includes(`data-text="${key}"`), `${page}: ${key}`);
   }
@@ -262,17 +262,17 @@ test('the copyright notice is on every screen, and leaves out third-party conten
 test('every icon that is used exists, and icons need no files', () => {
   const used = new Set(['speech', 'screen']); // line.kind in live.js
   for (const name of ['panel', 'live', 'content']) {
-    const code = readFileSync(new URL(`src/${name}.js`, root), 'utf8');
+    const code = readFileSync(new URL(`src/content/${name}.js`, root), 'utf8');
     for (const [, icon] of code.matchAll(/(?:SF\.icon|iconButton)\('(\w+)'/g)) used.add(icon);
   }
   assert.deepEqual([...used].filter((name) => !SF.ICONS[name]), []);
   assert.deepEqual(Object.keys(SF.ICONS).filter((name) => !used.has(name)), []);
   // Site rules can block pictures used in CSS.
   for (const name of ['panel', 'live', 'content']) {
-    assert.doesNotMatch(readFileSync(new URL(`src/${name}.js`, root), 'utf8'), /url\(/, name);
+    assert.doesNotMatch(readFileSync(new URL(`src/content/${name}.js`, root), 'utf8'), /url\(/, name);
   }
   const order = json('manifest.json').content_scripts[0].js;
-  assert.ok(order.indexOf('src/icons.js') >= 0 && order.indexOf('src/icons.js') < order.indexOf('src/panel.js'));
+  assert.ok(order.indexOf('src/content/icons.js') >= 0 && order.indexOf('src/content/icons.js') < order.indexOf('src/content/panel.js'));
 });
 
 test('transcript messages match what is being read', () => {
@@ -358,7 +358,7 @@ test('every interface language has the same keys and placeholders', () => {
 });
 
 test('the language menus offer every interface language', () => {
-  for (const page of ['src/popup.html', 'src/welcome.html']) {
+  for (const page of ['src/pages/popup.html', 'src/pages/welcome.html']) {
     const html = readFileSync(new URL(page, root), 'utf8');
     for (const lang of Object.keys(SF.STRINGS)) assert.ok(html.includes(`<option value="${lang}" lang="${lang}">`), `${page}: ${lang}`);
   }
@@ -375,7 +375,7 @@ test('speech languages are the 99 that Whisper base knows', () => {
   assert.equal(new Set(codes).size, 99);
   for (const code of ['ko', 'en', 'sw', 'haw', 'jw']) assert.ok(codes.includes(code), code);
   // Each one is a language the bundled library accepts.
-  const library = readFileSync(new URL('src/ai/lib/transformers.min.js', root), 'utf8');
+  const library = readFileSync(new URL('src/backend/lib/transformers.min.js', root), 'utf8');
   assert.deepEqual(codes.filter((code) => !library.includes(`["${code}","`)), []);
 });
 
