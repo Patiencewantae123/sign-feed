@@ -15,7 +15,7 @@
   // Nothing on a page is handled until the user agrees on the welcome page.
   // Stored on this device only. If what's handled changes, raise this number to
   // ask again.
-  SF.CONSENT = 1;
+  SF.CONSENT = 2; // 2: the avatar reads video pictures
   SF.hasConsent = async () => (await chrome.storage.local.get('consent')).consent === SF.CONSENT;
   SF.waitForConsent = () => new Promise((resolve) => {
     const onChange = async () => {

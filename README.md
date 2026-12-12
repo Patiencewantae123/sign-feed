@@ -6,7 +6,8 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 
 | Version | Status |
 | --- | --- |
-| **0.7.0** | **Early version.** Adds Swahili menus, reads speech in 99 languages, and finds the language of posts and on-screen text. It isn't in the Chrome Web Store yet. |
+| **0.8.0** | **Early version.** Adds a 3D avatar that copies the body, hands and face of someone signing in a video, and reads some single ASL signs. Asks about the video reading download once per browser account. Reorganises the code into `backend`, `content`, `shared`, `pages` and `avatar` folders. Adds Meshack Cheboi to the copyright notice. |
+| 0.7.0 | Adds Swahili menus, reads speech in 99 languages, and finds the language of posts and on-screen text. |
 | 0.6.2 | Adds Vincent Mwania Ngundi's full name to the copyright notice, and a **Check for updates** button. Prepared for the Chrome Web Store on 2 December 2026. |
 
 > **Sign Feed isn't a translator.** It goes word by word and doesn't use Korean Sign Language (KSL) or American Sign Language (ASL) grammar. Fluent signers haven't checked the letters or clips yet, and the AI makes mistakes. Please don't rely on it for anything important.
@@ -29,6 +30,8 @@ It works in Chrome and Edge (version 116 or later) on a computer. The menus are 
 | **Open on videos** | Opens a panel with the video's title or description when you watch a video. On YouTube, it's also designed to follow captions when they're on. |
 | **Read speech in 99 languages** | Uses AI to turn speech into a live transcript. **Auto** finds the language, or you can choose it. It works best in English and Korean. |
 | **Read on-screen text** | Uses AI to read Korean and Latin letters shown in a video. |
+| **Copy signing with an avatar** | A realistic 3D person in the video panel copies the arms, hands, fingers and face of someone signing in the video, about 10 times a second. Everything it needs comes with the extension, so nothing is downloaded. |
+| **Read single ASL signs** | While the avatar is on, it compares the signer's movement with the 98 ASL clips. Signs it recognises are listed and shown in sign. It often gets them wrong. [How it works](#how-the-avatar-works) |
 | **Show the transcript in sign** | Select any line to see it in sign. The panel keeps up to 40 recent lines. |
 | **Check for updates** | In the settings, checks the Chrome Web Store for a newer version and installs it. Chrome also checks by itself every few hours. A copy added from a folder can't update itself. |
 | **Process everything on your device** | The AI runs on your computer. Posts, sound and pictures aren't sent to us or an AI service. |
@@ -55,6 +58,8 @@ airplane, any, apple, aunt, bad, because, bee, better, bird, black, blue, boy, b
 - **Use Kenyan Sign Language letters.** Latin letters are shown with ASL drawings. Kenyan Sign Language's alphabet [comes mainly from the ASL alphabet](https://en.wikipedia.org/wiki/Kenyan_Sign_Language), but a Kenyan signer hasn't checked whether any letters differ.
 - **Fingerspell other writing systems,** such as Arabic, Cyrillic, Chinese or Japanese. Speech and on-screen text in these languages appear in the transcript, but can't be shown in sign. If you select one of these lines, the panel says which language it's in. If a text mixes them with Latin or Korean letters, the panel says that some words are left out.
 - **Tell the language of short posts, or of every language.** Posts shorter than about 40 to 75 characters are treated as English, because the detector often gets short text wrong. So a short Swahili post can still get an English sign clip, such as for *no*. The detector doesn't know Kikuyu, Kamba, Assamese, Oriya, Sanskrit, Uyghur or Oromo. Kikuyu and Kamba text with *ĩ* or *ũ* is fingerspelled without naming a language, but Kamba text without these letters is often called Swahili.
+- **Read sign language properly.** The avatar reads only the 98 ASL signs that have clips, one at a time, and often gets them wrong. It can't read fingerspelling, sentences, KSL or Kenyan Sign Language, and the signs it reads haven't been tested with Deaf signers yet. It copies the signer's movement, but can't sign anything by itself.
+- **Copy signing perfectly.** The avatar's arms can twist the wrong way when the signer's hands cross or go behind the body, and it can lose a hand that moves fast or leaves the picture. It needs a clear view of one signer from the waist up.
 - **Describe what's happening in a video.** It reads words on screen, but doesn't describe people, actions or objects.
 - **Work in phone apps.**
 
@@ -65,7 +70,7 @@ airplane, any, apple, aunt, bad, because, bee, better, bird, black, blue, boy, b
 3. Turn on **Developer mode**.
 4. Select **Load unpacked**, then choose the folder that contains `manifest.json`.
 5. Read the page that opens, then select **Agree and turn on** (**동의하고 켜기**).
-6. It then asks about **video reading**. To read what's said and written in videos, select **Agree and download** (**동의하고 다운로드**). The download is about 190 MB, and took about 40 to 70 seconds in recent tests. Wait for **Video reading is ready** (**영상 읽기가 준비되었습니다**).
+6. It then asks about **video reading**. To read what's said and written in videos, select **Agree and download** (**동의하고 다운로드**). The download is about 190 MB, and took about 40 to 70 seconds in recent tests. Wait for **Video reading is ready** (**영상 읽기가 준비되었습니다**). If you've already agreed on another computer where you're signed in to the browser, it doesn't ask again.
 7. Refresh any social media pages that are already open.
 
 > **If you choose Not now in step 6, Sign Feed won't read the sound or picture of videos.** You can turn this on later.
@@ -94,6 +99,15 @@ If a long post is in a language other than English or Korean, the panel names th
 - **Speech comes first:** while video reading is on, the sign follows what's said, or the video's captions if they're on. On-screen text, such as titles and names, is shown in sign only when nothing has been said for 30 seconds, for example before the talking starts. It's always in the transcript, so you can select it to see it in sign.
 - **Newest text:** fingerspelling is slower than speech, so some text is skipped. Select **Show latest** (**최신 내용 보기**) to see the newest text in sign.
 - **Full screen:** the panel can stay on top. If a site makes only the video itself full screen, you may see the panel but not be able to select anything in it.
+
+### Reading signing with the avatar
+
+1. Open the video panel on a video of someone signing.
+2. Select **Read signing with the avatar** (**아바타로 수어 읽기**). The avatar takes a few seconds to get ready.
+3. The avatar copies the signer's arms, hands, fingers and face. Signs it reads are listed under it, and shown in sign.
+4. Select a sign in the list to see it again. Select **Stop reading signing** to turn it off.
+
+It stays on for later videos until you turn it off. It needs nothing from video reading: it doesn't download anything or ask about downloads. Some sites don't let extensions see a video's picture. On those, it says so.
 
 ### Reading speech and on-screen text
 
@@ -188,6 +202,7 @@ Sites change often, and this can stop buttons from appearing. If that happens, y
 | **Text:** posts, comments, video titles, descriptions, captions and text you select. Text you select could include private messages. It doesn't read what you type. | After you agree |
 | **Page address:** to tell which site and video you're on. It isn't saved. | After you agree |
 | **Video sound and pictures** | Only after you agree to video reading and turn it on |
+| **Video pictures, for the avatar** | Only while **Read signing with the avatar** is on |
 
 This is all processed on your device. Sign Feed doesn't save it, send it to its developers, or use it for adverts or tracking. It only connects to other services in these cases:
 
@@ -196,13 +211,16 @@ This is all processed on your device. Sign Feed doesn't save it, send it to its 
 - **Video reading:** the AI models come from Hugging Face, which can see information such as your IP address. The AI library may contact it again later to check the files. It doesn't receive your posts, or any video sound or pictures.
 - **Source and licence links:** if you open one, your browser visits that website.
 
-Settings such as language and speed may sync through your browser account. Your permission choices, video reading choices and the downloaded AI models stay on your device.
+Settings such as language and speed may sync through your browser account. So does your agreement to download the video reading models, so you aren't asked again on another computer where you're signed in. Withdrawing it on one computer withdraws it on all of them. Your other permission choices, whether video reading and the avatar are on, and the downloaded AI models stay on your device.
+
+**The avatar** doesn't download anything or connect to anything. Its 3D person, the MediaPipe trackers and the sign patterns all come with the extension. MediaPipe has its own usage reporting, which we turned off in our copy, and a test checks that it stays off.
 
 | Browser permission | Why it's needed |
 | --- | --- |
 | `storage` | Saves settings and permission choices |
 | `offscreen` | Runs the AI on a hidden extension page |
 | `unlimitedStorage` | Helps keep the browser from deleting the AI models |
+| Pages the sites can show (`src/avatar/avatar.html`) | Lets the panel show the avatar, which runs on the extension's own page |
 | Access to the supported sites | Finds text and videos, and adds the buttons and panel |
 
 ## Help improve Sign Feed
@@ -221,14 +239,14 @@ Start with these:
 | Combined letters, such as ㅘ ㅝ ㄳ ㅄ | They're shown as separate letters. Check that this is right. |
 | J and Z | These ASL letters use movement, but the drawings don't show it. |
 
-To update a letter in `src/letters.js`:
+To update a letter in `src/shared/letters.js`:
 
 - **If the picture is correct:** change its `status` to `'reviewed'`. Each main list sets the status for all its letters. To approve just one, add a line after the lists, such as `ksl['ㄱ'].status = 'reviewed';`.
 - **If it needs a new picture:** put the file in `signs/ksl/` or `signs/asl/`, then update the letter's `image`. Update its credit, source and licence details, and add the new credit to `CREDITS.md`. For ㅡ, ㅔ or ㅖ, use a new file name, because a test blocks the old ones.
 
 ### Translate the menus
 
-The menus are in Korean, English and Swahili. **Kikuyu and Kamba menus need fluent speakers to write them.** Each menu language is a list in `src/i18n.js` with the same keys as English. Keep words in curly brackets, such as `{version}`, as they are. Then add the language to the menus in `src/popup.html` and `src/welcome.html`, add a `_locales` folder for it, and run `npm test`. Fluent speakers should also check the Swahili.
+The menus are in Korean, English and Swahili. **Kikuyu and Kamba menus need fluent speakers to write them.** Each menu language is a list in `src/shared/i18n.js` with the same keys as English. Keep words in curly brackets, such as `{version}`, as they are. Then add the language to the menus in `src/pages/popup.html` and `src/pages/welcome.html`, add a `_locales` folder for it, and run `npm test`. Fluent speakers should also check the Swahili.
 
 ### Add sign clips
 
@@ -241,8 +259,9 @@ The menus are in Korean, English and Swahili. **Kikuyu and Kamba menus need flue
    "사랑": { "file": "clips/love-ksl.mp4", "credit": "Signer name" }
    ```
 
-3. Add the source and licence to `CREDITS.md`. If you're adding a set of clips from one source, you can also add the source to `CLIP_SOURCES` in `src/letters.js`, so the panel shows its full credit and licence link.
-4. Run `npm test`. Then reload the extension and refresh the page.
+3. Add the source and licence to `CREDITS.md`. If you're adding a set of clips from one source, you can also add the source to `CLIP_SOURCES` in `src/shared/letters.js`, so the panel shows its full credit and licence link.
+4. Rebuild the avatar's sign patterns, so it can read the new sign too (see [How the avatar works](#how-the-avatar-works)). This only works for ASL clips, because it compares with ASL signs.
+5. Run `npm test`. Then reload the extension and refresh the page.
 
 A clip for `사랑` also plays for `사랑을`. Sign Feed looks for the exact word first, then tries it without common endings (particles). It can't recognise different verb forms or tell apart words with the same spelling, so choose clips carefully.
 
@@ -255,7 +274,7 @@ A clip for `사랑` also plays for `사랑을`. Sign Feed looks for the exact wo
 
 ## For developers
 
-There's nothing to install or build. To run the 53 code tests, use Node.js 22 or later:
+There's nothing to install or build. To run the 66 code tests, use Node.js 22 or later:
 
 ```
 npm test
@@ -267,10 +286,10 @@ For 0.7.0, we ran the setup (16), AI (20), Swahili (10), permission (19), genera
 
 ### How video reading works
 
-1. `src/reader.js` captures the video's sound, plus one picture about every two seconds.
-2. `src/ai/offscreen.js` passes them to `src/ai/worker.js`, which runs the AI on a hidden page. The page closes after about a minute without use.
+1. `src/content/reader.js` captures the video's sound, plus one picture about every two seconds.
+2. `src/backend/offscreen.js` passes them to `src/backend/worker.js`, which runs the AI on a hidden page. The page closes after about a minute without use.
 3. The AI finds speech and turns it into text. It also finds and reads text in the pictures.
-4. `src/live.js` shows the results as a transcript.
+4. `src/content/live.js` shows the results as a transcript.
 
 | Job | AI model |
 | --- | --- |
@@ -280,28 +299,59 @@ For 0.7.0, we ran the setup (16), AI (20), Swahili (10), permission (19), genera
 
 Every model uses a fixed version, set in `worker.js`. All except Whisper are also checked against a SHA-256 fingerprint.
 
+### How the avatar works
+
+1. `src/content/signing.js` shows the avatar's page, `src/avatar/avatar.html`, in the video panel. It sends it a small picture of the video 10 times a second, through a private channel.
+2. `src/avatar/track.js` finds the signer's body, hands and face with [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide): the pose, hand and face landmarkers. Their code, engine and models are in `src/avatar/lib/mediapipe/`.
+3. `src/avatar/retarget.js` turns each of the avatar's bones to point the way the signer's arm, hand or finger points. The face copies 52 facial expressions, such as raised eyebrows or an open mouth.
+4. `src/avatar/recognize.js` describes each moment with 32 numbers: where each hand is next to the shoulders, its shape, and which way it points. It compares the last few seconds with each sign's pattern, using dynamic time warping, so someone can sign faster or slower than the clip. Left-handed signing is compared too.
+
+The avatar is a [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) person (MIT licence), stored as one file, `src/avatar/glb/avatar.glb`. It's drawn with [three.js](https://threejs.org).
+
+The sign patterns in `signs/sign-patterns.json` come from tracking each ASL clip. **When the clips change, rebuild them.** This needs Chrome and Node.js, plus `puppeteer-core`, which isn't part of the extension:
+
+```
+npm install --no-save puppeteer-core
+node tools/build-sign-patterns.mjs
+```
+
+To change the avatar, edit and run `tools/build-avatar-glb.mjs`. It downloads the person from Rocketbox, at a fixed version, and keeps only the face shapes MediaPipe uses. Instructions are at the top of the file.
+
 ### Main files
 
-| File or folder | What it does |
+| Folder | What's in it |
 | --- | --- |
-| `src/content.js` | Starts Sign Feed after permission is given and adds the buttons |
-| `src/panel.js`, `src/icons.js` | The sign panel and its icons |
-| `src/video.js` | Finds the main video and opens its panel |
-| `src/reader.js`, `src/live.js` | Capture sound and pictures, and show the transcript |
-| `src/language.js`, `src/letters.js` | Split words into letters, and choose the pictures and clips |
-| `src/text-language.js` | Finds the language of written text with the browser's detector, among XLM-RoBERTa's languages |
-| `src/sites.js` | Says where to find text on each site. **Update this if buttons stop appearing.** |
-| `src/i18n.js` | Korean, English and Swahili menu text |
-| `src/speech-languages.js` | The 99 languages the speech AI can read |
-| `src/settings.js`, `src/popup.*` | Settings |
-| `src/welcome.*`, `src/theme.css` | The permission and video reading setup page. Settings also use `theme.css`. |
-| `src/ai/` | The AI code and the engine files it needs |
-| `signs/` | Letter pictures and sign clips |
+| `src/backend/` | Runs in the background, never on a page: the service worker (`background.js`), the hidden page that hosts the AI (`offscreen.*`), and the worker that runs it (`worker.js`) |
+| `src/backend/models/` | Speech and on-screen text reading (`speech.js`, `screen-text.js`), and the text reader's characters |
+| `src/backend/lib/` | The AI engines: ONNX Runtime and Transformers.js |
+| `src/content/` | Runs on the supported sites |
+| `src/shared/` | Used both on pages and in the background |
+| `src/pages/` | The settings pop-up and the permission and setup page |
+| `src/avatar/` | The avatar's page and code |
+| `src/avatar/glb/` | The avatar's 3D person, as one GLB file |
+| `src/avatar/lib/` | three.js and MediaPipe, with their models |
+| `signs/` | Letter pictures, sign clips and the avatar's sign patterns |
+| `tools/` | Scripts that rebuild the sign patterns and the avatar. They aren't part of the extension. |
+
+| File | What it does |
+| --- | --- |
+| `src/content/content.js` | Starts Sign Feed after permission is given and adds the buttons |
+| `src/content/panel.js`, `src/content/icons.js` | The sign panel and its icons |
+| `src/content/video.js` | Finds the main video and opens its panel |
+| `src/content/reader.js`, `src/content/live.js` | Capture sound and pictures, and show the transcript |
+| `src/content/signing.js` | The avatar's part of the video panel |
+| `src/content/text-language.js` | Finds the language of written text with the browser's detector, among XLM-RoBERTa's languages |
+| `src/content/sites.js` | Says where to find text on each site. **Update this if buttons stop appearing.** |
+| `src/content/speech-languages.js` | The 99 languages the speech AI can read |
+| `src/shared/language.js`, `src/shared/letters.js` | Split words into letters, and choose the pictures and clips |
+| `src/shared/i18n.js` | Korean, English and Swahili menu text |
+| `src/shared/settings.js` | Settings, permission, and copying the download agreement to the browser account |
+| `src/shared/theme.css` | Colours and styles for the settings and setup pages |
 | `tests/` | Code tests |
 
 ### Before you change something
 
-- **What it reads, or how that information is used:** update the permission page and privacy policy, then raise `SF.CONSENT` in `src/settings.js`. Sign Feed will then ask everyone for permission again.
+- **What it reads, or how that information is used:** update the permission page and privacy policy, then raise `SF.CONSENT` in `src/shared/settings.js`. Sign Feed will then ask everyone for permission again.
 - **Transformers.js:** we changed one line so that it loads the engine files in this project instead of files from a website. If you update the library, make the same change and keep the notice at the top of the file. A test checks this, because the Chrome Web Store doesn't allow extensions to load code from the internet.
 - **Design:** keep the hand in view in short windows, and the settings window under 600 pixels tall in every menu language. Keep the area behind the hand light, because the drawings are black lines. Check the contrast in light and dark mode. The colours are also used in the [World Federation of the Deaf's flag](https://wfdeaf.org/deaf-flag/), but Sign Feed doesn't use the flag's design. It isn't connected to or endorsed by the Federation.
 

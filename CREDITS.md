@@ -34,7 +34,9 @@ The Commons photos for ㅡ, ㅔ and ㅖ are left out because they were [reported
 - Original file names: [signs/popsign-files.json](signs/popsign-files.json)
 - Paper: Starner et al., [PopSign ASL v1.0: An Isolated American Sign Language Dataset Collected via Smartphones](https://proceedings.neurips.cc/paper_files/paper/2023/hash/00dada608b8db212ea7d9d92b24c68de-Abstract.html), NeurIPS 2023
 
-PopSign says the signers agreed to identifiable videos of them being used in public online databases. It also says its data isn't meant for sign-to-English translation or for recognising full signed sentences. This extension uses the clips only to show single words.
+PopSign says the signers agreed to identifiable videos of them being used in public online databases. It also says its data isn't meant for sign-to-English translation or for recognising full signed sentences. This extension uses the clips to show single words. It also tracked the clips to make `signs/sign-patterns.json`, the movement of each sign, so the avatar can recognise single, separate signs, which is what PopSign was made for. It doesn't translate or recognise sentences. The patterns are numbers describing hand positions and shapes, not pictures of the signers. They're shared under the same licence as the clips.
+
+Some PopSign clips are played in the screenshot `docs/screenshots/signing-avatar.png`. The same credit and licence apply there.
 
 [ASL-LEX 2.0](https://osf.io/zpha4/) (CC BY 4.0) helped us choose the clips. None of its data is included.
 
@@ -42,13 +44,13 @@ Keep the PopSign credit and licence if you share the clips.
 
 ## AI for reading videos
 
-Included in the extension, in `src/ai/`:
+Included in the extension, in `src/backend/`:
 
 | What | By | Licence |
 | --- | --- | --- |
-| [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2, with one line changed so that it uses the engine files included here by default | Hugging Face | Apache 2.0 ([copy](src/ai/lib/LICENSE-transformers.js.txt)) |
-| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.31.0-dev.20260914-8d85527a0 | Microsoft | MIT ([copy](src/ai/lib/LICENSE-onnxruntime.txt)) |
-| `characters.json`, the character list from the Korean PP-OCRv5 model below, converted to JSON | PaddlePaddle | Apache 2.0 (same text as the [Transformers.js copy](src/ai/lib/LICENSE-transformers.js.txt)) |
+| [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2, with one line changed so that it uses the engine files included here by default | Hugging Face | Apache 2.0 ([copy](src/backend/lib/LICENSE-transformers.js.txt)) |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.31.0-dev.20260914-8d85527a0 | Microsoft | MIT ([copy](src/backend/lib/LICENSE-onnxruntime.txt)) |
+| `characters.json`, the character list from the Korean PP-OCRv5 model below, converted to JSON | PaddlePaddle | Apache 2.0 (same text as the [Transformers.js copy](src/backend/lib/LICENSE-transformers.js.txt)) |
 
 Downloaded from Hugging Face if someone turns on video reading. Not included in the extension:
 
@@ -58,6 +60,19 @@ Downloaded from Hugging Face if someone turns on video reading. Not included in 
 | [onnx-community/silero-vad](https://huggingface.co/onnx-community/silero-vad) | Detecting speech | MIT |
 | [PaddlePaddle/PP-OCRv5_mobile_det_onnx](https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx) | Finding on-screen text | Apache 2.0 |
 | [PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx](https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx) | Reading on-screen text | Apache 2.0 |
+
+## The avatar: `src/avatar/`
+
+Included in the extension. Nothing for the avatar is downloaded.
+
+| What | By | Licence |
+| --- | --- | --- |
+| The 3D person in `src/avatar/glb/avatar.glb`, made from `Female_Adult_01` in the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) (version `0943055`). Changes: converted to GLB, textures made smaller, and only the 52 face shapes MediaPipe uses kept. | Microsoft | MIT ([copy](src/avatar/glb/LICENSE-rocketbox.md)) |
+| [three.js](https://github.com/mrdoob/three.js) 0.187.0, with its GLTF loader. Changes: imports point at the files here. | three.js authors | MIT ([copy](src/avatar/lib/three/LICENSE-three.js.txt)) |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) 1.4.0. Changes: its usage logging is turned off, so it never contacts Google. | Google | Apache 2.0 ([copy](src/avatar/lib/mediapipe/LICENSE-mediapipe.txt)) |
+| MediaPipe's [pose](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) (lite), [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [face](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) landmarker models, in `src/avatar/lib/mediapipe/models/` | Google | Apache 2.0 |
+
+`tools/build-avatar-glb.mjs` also uses [glTF-Transform](https://gltf-transform.dev) (MIT) to make the file smaller. It isn't part of the extension.
 
 ## Dictionaries
 

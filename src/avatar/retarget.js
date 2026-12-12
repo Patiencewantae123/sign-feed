@@ -237,14 +237,16 @@ export function createRig(root) {
 }
 
 // The avatar's face shapes that match MediaPipe's, which are the same 52 shapes
-// that phones use for face tracking. Rocketbox names them like
-// "blendShape1.AK_01_BrowDownLeft", and MediaPipe like "browDownLeft".
+// that phones use for face tracking. In avatar.glb they have MediaPipe's names,
+// such as "browDownLeft". The original Rocketbox file names them like
+// "blendShape1.AK_01_BrowDownLeft", so those work too.
 // Returns [[MediaPipe name, the shape's number on the avatar]].
 export function matchFaceShapes(dictionary) {
   const pairs = [];
   for (const [name, index] of Object.entries(dictionary ?? {})) {
     const match = /(?:^|\.)AK_\d\d_(\w+)$/.exec(name);
-    if (match) pairs.push([match[1][0].toLowerCase() + match[1].slice(1), index]);
+    const plain = match ? match[1][0].toLowerCase() + match[1].slice(1) : name;
+    if (/^[a-z]+[A-Z]\w*$/.test(plain)) pairs.push([plain, index]);
   }
   return pairs;
 }

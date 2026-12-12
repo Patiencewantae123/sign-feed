@@ -19,7 +19,8 @@ const WEIGHTS = [
   0.6, 0.6, 0.6, // which way the palm faces
   0.6, 0.6, 0.6, // which way the fingers point
 ];
-const MIRRORED_X = [1, 10, 13]; // numbers that change sign in a mirror image
+const MIRRORED_X = [1, 10, 13];
+const SHORT_SIGN = 6; // moments: signs shorter than this need a closer match // numbers that change sign in a mirror image
 
 const sub = (a, b) => [a.x - b.x, a.y - b.y, a.z - b.z];
 const length = (v) => Math.hypot(v[0], v[1], v[2]);
@@ -130,22 +131,32 @@ export function matchEnd(pattern, recent, slack = 4) {
 
 // Keeps the last few seconds of movement and says when it matches a sign.
 // patterns: { [word]: frames[] }, at `rate` moments a second.
-export function createRecognizer(patterns, { rate = 10, accept = null, margin = 0.85 } = {}) {
+// accept: how close a match must be, as a share of the distance from each sign
+// to the most similar other sign.
+export function createRecognizer(patterns, { rate = 10, accept = 0.7, margin = 0.85 } = {}) {
   const words = Object.keys(patterns);
   const longest = Math.max(1, ...words.map((w) => patterns[w].length));
   const keep = Math.ceil(longest * 2.5);
   let recent = [];
   let lastWord = null;
   let lastAt = -Infinity;
-  const threshold = accept ?? suggestThreshold(patterns);
+  const thresholds = signThresholds(patterns, accept);
 
-  // Moments when a hand is seen and moving. Without them, nothing is being signed.
+  // Whether a sign may have just ended: a hand was seen in the last few
+  // moments, and hands moved during the last second. Signs can be shorter than
+  // half a second, so this doesn't need hands for long.
+  const seen = (f) => f[0] || f[SIDE];
   function isSigning() {
-    const window = recent.slice(-Math.round(rate * 1.5));
-    if (window.filter((f) => f[0] || f[SIDE]).length < window.length / 2) return false;
+    if (!recent.slice(-4).some(seen)) return false;
+    const window = recent.slice(-rate);
     let moved = 0;
-    for (let i = 1; i < window.length; i++) moved += distance(window[i], window[i - 1]);
-    return moved / Math.max(1, window.length - 1) > 0.08;
+    let pairs = 0;
+    for (let i = 1; i < window.length; i++) {
+      if (!seen(window[i]) || !seen(window[i - 1])) continue;
+      moved += distance(window[i], window[i - 1]);
+      pairs += 1;
+    }
+    return pairs === 0 || moved / pairs > 0.05;
   }
 
   // Add one moment. Returns { word, cost } when a sign has just ended, otherwise null.
@@ -160,7 +171,7 @@ export function createRecognizer(patterns, { rate = 10, accept = null, margin = 
       return { word, ...(b.cost < a.cost ? b : a) };
     }).sort((x, y) => x.cost - y.cost);
     const [best, second] = scored;
-    if (!best || best.cost > threshold) return null;
+    if (!best || best.cost > thresholds[best.word]) return null;
     if (second && best.cost > second.cost * margin) return null; // too close to call
     if (best.word === lastWord && now - lastAt < 2000) return null;
     lastWord = best.word;
@@ -169,17 +180,25 @@ export function createRecognizer(patterns, { rate = 10, accept = null, margin = 
     return { word: best.word, cost: best.cost };
   }
 
-  return { push, reset: () => { recent = []; }, threshold };
+  return { push, reset: () => { recent = []; }, thresholds };
 }
 
-// How close a match has to be. Half of the typical distance between a sign and
-// the most similar other sign: closer than that, it's more like that sign than
-// like any other.
-export function suggestThreshold(patterns) {
-  const words = Object.keys(patterns);
-  if (words.length < 2) return 1;
-  const nearest = words.map((word) => Math.min(...words.filter((w) => w !== word)
-    .map((other) => matchEnd(patterns[other], patterns[word], patterns[word].length).cost)));
-  const finite = nearest.filter(Number.isFinite).sort((a, b) => a - b);
-  return 0.5 * (finite[Math.floor(finite.length / 2)] ?? 2);
+// How close a match to each sign has to be: a share of the distance from it to
+// the most similar other sign. A sign that looks like many others needs a
+// closer match, so common movements don't get read as it all the time.
+export function signThresholds(patterns, share = 0.7) {
+  const words = Object.keys(patterns).filter((word) => patterns[word].length > 0);
+  const result = {};
+  for (const word of words) {
+    let nearest = Infinity;
+    for (const other of words) {
+      if (other === word || patterns[other] === patterns[word]) continue;
+      nearest = Math.min(nearest, matchEnd(patterns[other], patterns[word], patterns[word].length).cost);
+    }
+    // A very short sign fits inside parts of many longer movements, so it needs
+    // a closer match too.
+    const short = Math.min(1, patterns[word].length / SHORT_SIGN);
+    result[word] = share * short * (Number.isFinite(nearest) ? nearest : 2);
+  }
+  return result;
 }

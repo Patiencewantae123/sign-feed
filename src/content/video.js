@@ -82,7 +82,7 @@
 
   const CAPTIONS_ON_MS = 10000; // captions count as on for this long after the last one
   const SPEECH_FIRST_MS = 30000; // screen text waits this long after the last speech or caption
-  const NOTES = { speech: 'fromSpeech', screen: 'fromScreen' };
+  const NOTES = { speech: 'fromSpeech', screen: 'fromScreen', signing: 'fromSigning' };
 
   // Whether a line read from the video is shown in sign, as its rank for
   // panel.offer(): 2 for speech, 1 for screen text, or 0 to keep it in the
@@ -119,6 +119,14 @@
       },
     });
 
+    // Signs the avatar reads are shown in sign too, as their ASL clip, which
+    // lets the viewer check what was read.
+    const signing = await SF.createSigning({
+      onSign(word) {
+        if (panel.mode() === 'video') panel.offer(word, () => {}, NOTES.signing, 'en', 2);
+      },
+    });
+
     function removeButton() {
       buttonHost?.remove();
       buttonHost = null;
@@ -142,7 +150,14 @@
         note: text ? (site.captions ? 'turnOnCaptions' : 'fromVideo') : null,
         emptyMessage: 'noVideoText',
         // Shows the transcript. Selecting a line shows it in sign.
-        extra: (t) => live.mount(t, (line) => panel.showNow(line.text, NOTES[line.kind], line.lang)),
+        extra: (t) => {
+          const both = document.createElement('div');
+          both.append(
+            signing.mount(t, (word) => panel.showNow(word, NOTES.signing, 'en')),
+            live.mount(t, (line) => panel.showNow(line.text, NOTES[line.kind], line.lang)),
+          );
+          return both;
+        },
       });
       updateCaption();
       followVideo();
@@ -153,6 +168,7 @@
       if (stopped) return;
       const reading = current && !document.hidden && panel.mode() === 'video';
       live.follow(reading ? { video: current.video, key: handledKey } : null);
+      signing.follow(reading ? { video: current.video, key: handledKey } : null);
     }
 
     function updateCaption() {
@@ -211,7 +227,7 @@
       if (settled && key !== handledKey && !video.paused && isWatching(video, site)) {
         const mode = panel.mode();
         // Reading can find words in a video that has no text of its own.
-        const hasWords = text || live.isOn() || findCaption(video, site);
+        const hasWords = text || live.isOn() || signing.isOn() || findCaption(video, site);
         // An open panel also updates for a video without text, so it doesn't keep
         // showing words from the previous video.
         if (mode === 'video' || (mode === null && settings.popOnVideo && hasWords)) openFor(current);
@@ -238,6 +254,7 @@
         stopped = true;
         clearInterval(ticker);
         live.stop();
+        signing.stop();
       },
     };
   }

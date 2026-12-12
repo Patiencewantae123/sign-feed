@@ -7,6 +7,11 @@
 //
 //   npm install --no-save puppeteer-core
 //   node tools/build-sign-patterns.mjs [path to chrome]
+//
+// To test how well signs are read, make a second, slightly different copy by
+// starting each clip a little later:
+//
+//   node tools/build-sign-patterns.mjs --offset=0.05 --out=test-patterns.json
 
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -15,8 +20,10 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const OUT = join(ROOT, 'signs', 'sign-patterns.json');
-const CHROME = process.argv[2] ?? {
+const options = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
+const OUT = options.out ? resolve(options.out) : join(ROOT, 'signs', 'sign-patterns.json');
+const OFFSET = Number(options.offset ?? 0);
+const CHROME = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? {
   win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 }[process.platform] ?? '/usr/bin/google-chrome';
@@ -35,7 +42,14 @@ const server = createServer(async (request, response) => {
   if (!path.startsWith(ROOT)) return response.writeHead(403).end();
   try {
     const body = await readFile(path);
-    response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
+    const headers = { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' };
+    // Chrome can only seek to a moment in a clip if it can ask for part of the file.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
+    if (!range) return response.writeHead(200, headers).end(body);
+    const start = range[1] ? Number(range[1]) : Math.max(0, body.length - Number(range[2]));
+    const end = range[1] && range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+    headers['content-range'] = `bytes ${start}-${end}/${body.length}`;
+    response.writeHead(206, headers).end(body.subarray(start, end + 1));
   } catch {
     response.writeHead(404).end();
   }
@@ -43,14 +57,14 @@ const server = createServer(async (request, response) => {
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const { port } = server.address();
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, protocolTimeout: 30 * 60 * 1000 });
 try {
   const page = await browser.newPage();
   page.on('pageerror', (error) => console.error(error.message));
   await page.goto(`http://127.0.0.1:${port}/src/avatar/avatar.html?build`);
   await page.waitForSelector('html[data-ready="build"]');
   console.log('Tracking the sign clips. This takes a few minutes…');
-  const result = await page.evaluate(() => globalThis.buildPatterns());
+  const result = await page.evaluate((offset) => globalThis.buildPatterns(null, offset), OFFSET);
   const empty = Object.entries(result.patterns).filter(([, frames]) => frames.length === 0).map(([word]) => word);
   if (empty.length > 0) console.warn(`No hands were found in: ${empty.join(', ')}. These signs can't be read.`);
   await writeFile(OUT, `${JSON.stringify(result)}\n`);

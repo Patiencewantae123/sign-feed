@@ -257,7 +257,7 @@
       const host = document.createElement('div');
       host.dataset.signFeed = 'panel';
       const root = host.attachShadow({ mode: 'open' });
-      root.append(el('style', { textContent: CSS + (options.extra ? SF.LIVE_CSS : '') }));
+      root.append(el('style', { textContent: CSS + (options.extra ? SF.LIVE_CSS + SF.SIGNING_CSS : '') }));
 
       const closeButton = iconButton('close', t('close'), { className: 'round' });
       const dismiss = () => {
